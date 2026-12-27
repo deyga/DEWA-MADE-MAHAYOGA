@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TaskFlow — Dewa Made Mahayoga</title>
+<meta name="description" content="Studi kasus TaskFlow: aplikasi manajemen tugas kolaboratif full-stack dengan autentikasi, project, anggota, task CRUD, kanban, dan dasbor."/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --paper:#eeeee6; --cream:#f9f9f4; --sand:#e4e6db; --sage:#d5dccf;
+  --ink:#1e2a24; --moss:#2f5d46; --moss-l:#4a7d63;
+  --prio-high:#c05a3e; --prio-med:#b8926a; --prio-low:#6a9276;
+  --pad:max(24px,calc((100vw - 1320px)/2));
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:112.5%;scroll-behavior:smooth;scroll-padding-top:96px}
+body{background:var(--paper);color:var(--ink);font:400 1rem/1.7 "DM Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+h1,h2,h3,.sn{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.02}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a:focus-visible,button:focus-visible,.shot:focus-visible,.feat:focus-visible{outline:2px solid var(--moss);outline-offset:4px;border-radius:8px}
+
+#progress{position:fixed;top:0;left:0;height:4px;width:100%;background:var(--moss);transform:scaleX(0);transform-origin:0 50%;z-index:60;will-change:transform}
+.topbar{position:fixed;inset:0 0 auto;height:78px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 var(--pad);
+  background:rgba(249,249,244,.72);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid #1e2a241a;transition:box-shadow .3s}
+.topbar.scrolled{box-shadow:0 10px 30px rgba(30,42,36,.08)}
+.back,.tb-gh{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:1rem;padding:10px 14px;border-radius:9px;transition:background .2s,transform .2s}
+.back:hover,.tb-gh:hover{background:var(--sage);transform:translateY(-1px)}
+.back svg,.tb-gh svg{width:19px;height:19px}
+.tb-title{font-weight:700;font-size:1.05rem;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.tb-title{display:none}}
+
+section{padding:116px var(--pad);position:relative}
+.inner{max-width:1320px;margin:0 auto}
+.eyebrow{font-weight:700;color:var(--moss);margin-bottom:12px;font-size:1.05rem}
+.stitle{font-size:clamp(2.5rem,6vw,4.6rem);margin-bottom:20px;position:relative}
+.sub{font-size:1.18rem;opacity:.72;max-width:60ch}
+.dark{background:var(--ink);color:var(--paper)}
+.dark .eyebrow{color:var(--sage)}
+.dark .stitle,.dark h3{color:#fff}
+
+#hero{padding-top:152px;padding-bottom:88px;background:var(--cream)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+.ptitle{font-size:clamp(3.2rem,7.5vw,6rem);letter-spacing:-.01em;position:relative}
+.ptitle span{color:var(--moss)}
+.lead{margin-top:22px;font-size:clamp(1.1rem,1.45vw,1.35rem);color:#1e2a24cc;max-width:52ch}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.pill{border:1.5px solid #1e2a2433;padding:5px 15px;font-size:.9rem;font-weight:700;border-radius:999px;background:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:9px;min-height:56px;padding:14px 26px;border:2px solid var(--ink);font-weight:700;font-size:1.02rem;border-radius:11px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn svg{width:20px;height:20px}
+.btn.solid{background:var(--moss);border-color:var(--moss);color:#fff}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 #1e2a2433}
+.link-down{font-weight:700;font-size:1rem;border-bottom:2px solid currentColor;padding-bottom:2px;opacity:.8}
+.link-down:hover{opacity:1}
+.stats{display:flex;gap:52px;margin-top:48px;padding-top:28px;border-top:1.5px solid #1e2a2426}
+.sn{font-size:2.9rem;line-height:1}
+.sl{font-size:.98rem;opacity:.7;font-weight:500}
+.hero-visual{perspective:1200px}
+
+.browser{background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:20px 20px 0 rgba(47,93,70,.22);
+  transform:rotateY(-6deg) rotateX(2deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.browser:hover{transform:rotateY(0) rotateX(0)}
+.b-head{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:2px solid var(--ink);background:#f6f7f1}
+.b-head span{width:11px;height:11px;border-radius:50%}
+.b-head span:nth-child(1){background:#ff5f57}
+.b-head span:nth-child(2){background:#febc2e}
+.b-head span:nth-child(3){background:#28c840}
+.b-url{margin-left:9px;flex:1;height:18px;border-radius:7px;background:#e4e6db}
+.b-body{display:flex;min-height:360px}
+.b-side{width:62px;background:var(--ink);padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.b-logo{width:100%;height:12px;background:var(--sage);border-radius:3px;margin-bottom:10px}
+.b-side i{display:block;height:10px;border-radius:3px;background:#ffffff2e}
+.b-side i.on{background:var(--sage)}
+.b-main{flex:1;padding:20px;display:flex;flex-direction:column;gap:14px;background:#fbfbf7}
+.b-top{display:flex;justify-content:space-between;align-items:center}
+.b-h{width:36%;height:12px;background:var(--ink);border-radius:3px}
+.b-chip{width:78px;height:24px;background:var(--moss);border-radius:7px}
+.b-kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1}
+.b-col{background:#f1f2ea;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.b-col-h{width:60%;height:9px;background:#1e2a2433;border-radius:3px}
+.b-kcard{background:#fff;border:1.5px solid #1e2a2420;border-left:4px solid var(--moss);border-radius:7px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.b-kcard.hi{border-left-color:var(--prio-high)}
+.b-kcard.med{border-left-color:var(--prio-med)}
+.b-kcard.lo{border-left-color:var(--prio-low)}
+.b-kcard b{display:block;width:80%;height:8px;background:#1e2a2433;border-radius:3px}
+.b-kcard i{display:block;width:50%;height:8px;background:var(--sand);border-radius:3px}
+
+.ov-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:start;margin-top:14px}
+.ov-text p{margin-bottom:18px;font-size:1.16rem;color:#eeeee6d9;max-width:58ch}
+.ov-text code{background:#ffffff1a;padding:2px 8px;border-radius:5px;font-size:.95em}
+.note{display:flex;gap:16px;padding:22px;border:1.5px solid #ffffff33;border-radius:13px;margin-bottom:16px;background:#ffffff0a}
+.note:last-child{margin-bottom:0}
+.note h3{font-size:1.12rem;margin-bottom:5px;letter-spacing:.01em}
+.note p{font-size:1rem;color:#eeeee6bf;margin:0}
+.n-ico{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:var(--sage);color:var(--ink)}
+.n-ico svg{width:20px;height:20px}
+
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.feat{position:relative;background:#fff;border:1.5px solid #1e2a241f;border-radius:15px;padding:30px;cursor:pointer;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+.feat:hover{transform:translateY(-6px);box-shadow:12px 12px 0 rgba(47,93,70,.16)}
+.f-ico{width:52px;height:52px;display:grid;place-items:center;border-radius:13px;background:var(--sand);color:var(--moss);margin-bottom:16px}
+.f-ico svg{width:26px;height:26px}
+.feat h3{font-size:1.45rem;margin-bottom:9px}
+.feat p{font-size:1.05rem;color:#1e2a24b3}
+.f-hint{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:.9rem;font-weight:700;color:var(--moss);opacity:.7;transition:opacity .2s,transform .2s}
+.feat:hover .f-hint,.feat:focus-visible .f-hint{opacity:1;transform:translateX(3px)}
+
+#gallery{background:var(--sand)}
+.shot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:40px}
+.shot{background:#fff;border:1.5px solid #1e2a241f;border-radius:15px;padding:18px;cursor:pointer;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+.shot:hover{transform:translateY(-6px);box-shadow:12px 12px 0 rgba(47,93,70,.16)}
+.frame{position:relative;border-radius:11px;overflow:hidden;background:var(--cream);border:1.5px solid #1e2a241a}
+.shot img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.shot.has-shot .mock{display:none}
+.shot figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 8px 6px;font-size:1rem}
+.shot figcaption strong{font-weight:700}
+.shot figcaption span{font-size:.88rem;opacity:.6}
+
+.mock{position:relative;width:100%;aspect-ratio:16/10;background:#fff;overflow:hidden;display:flex;padding:18px}
+.mock-kanban{gap:10px;background:#fbfbf7}
+.mock-kanban .m-col{flex:1;background:#f1f2ea;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.mock-kanban .m-col-h{width:55%;height:10px;background:#1e2a2433;border-radius:3px;margin-bottom:4px}
+.mock-kanban .m-card{background:#fff;border:1.5px solid #1e2a2420;border-left:4px solid var(--moss);border-radius:6px;padding:9px;display:flex;flex-direction:column;gap:5px}
+.mock-kanban .m-card.hi{border-left-color:var(--prio-high)}
+.mock-kanban .m-card.med{border-left-color:var(--prio-med)}
+.mock-kanban .m-card.lo{border-left-color:var(--prio-low)}
+.mock-kanban .m-card b{width:82%;height:8px;background:#1e2a2433;border-radius:3px;display:block}
+.mock-kanban .m-card i{width:45%;height:7px;background:var(--sand);border-radius:3px;display:block}
+.mock-auth{align-items:center;justify-content:center;background:var(--cream)}
+.mock-auth .m-form{width:56%;background:#fff;border:1.5px solid #1e2a2426;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:6px 6px 0 rgba(47,93,70,.14)}
+.mock-auth .m-form h4{width:60%;height:14px;background:var(--ink);border-radius:4px;margin-bottom:4px}
+.mock-auth .m-form input{height:32px;background:#f1f2ea;border-radius:6px;border:1.5px solid #1e2a2420}
+.mock-auth .m-form button{height:34px;background:var(--moss);border-radius:6px;margin-top:4px}
+.mock-dash2{flex-direction:column;gap:12px;background:#fbfbf7}
+.mock-dash2 .m-cards{display:flex;gap:10px}
+.mock-dash2 .m-cards b{flex:1;height:56px;background:var(--sand);border-radius:9px;display:block;position:relative}
+.mock-dash2 .m-cards b:nth-child(2){background:var(--sage)}
+.mock-dash2 .m-cards b::after{content:"";position:absolute;left:10px;top:14px;width:40%;height:8px;background:#1e2a2433;border-radius:3px}
+.mock-dash2 .m-cards b::before{content:"";position:absolute;left:10px;top:30px;width:60%;height:14px;background:var(--moss);border-radius:3px}
+.mock-dash2 .m-hbars{flex:1;display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:9px;padding:12px;border:1.5px solid #1e2a2420;justify-content:center}
+.mock-dash2 .m-hbar{display:flex;align-items:center;gap:10px}
+.mock-dash2 .m-hbar .lbl{width:22%;height:8px;background:#1e2a2433;border-radius:3px}
+.mock-dash2 .m-hbar .bar{flex:1;height:10px;background:#e4e6db;border-radius:5px;overflow:hidden;position:relative}
+.mock-dash2 .m-hbar .bar i{position:absolute;left:0;top:0;height:100%;width:var(--w);background:linear-gradient(90deg,var(--moss-l),var(--moss));border-radius:5px}
+.mock-members{flex-direction:column;gap:10px;background:#fbfbf7}
+.mock-members .m-row{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #1e2a2420;border-radius:8px;padding:10px}
+.mock-members .m-av{width:32px;height:32px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.mock-members .m-row b{flex:1;height:10px;background:#1e2a2433;border-radius:3px}
+.mock-members .m-row i{width:56px;height:16px;background:var(--sand);border-radius:8px;display:block}
+
+.stack-grid{display:flex;flex-wrap:wrap;gap:16px;margin-top:36px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:10px;width:126px;padding:20px 10px;background:#fff;border:1.5px solid #1e2a241f;border-radius:15px;
+  transition:transform .28s cubic-bezier(.2,.9,.25,1.5),box-shadow .28s,border-color .25s}
+.tile:hover,.tile:focus-visible{transform:translateY(-7px);box-shadow:8px 8px 0 rgba(47,93,70,.18);border-color:var(--moss)}
+.tile img,.tile svg{width:48px;height:48px;object-fit:contain}
+.tile span{font-size:.86rem;font-weight:700}
+.stack-note{margin-top:22px;font-size:1rem;opacity:.65}
+
+#process{background:var(--cream)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:44px}
+.step{position:relative;padding-top:42px}
+.step::before{content:"";position:absolute;top:15px;left:0;right:0;height:2px;background:#1e2a241f}
+.step:last-child::before{right:50%}
+.step .num{position:absolute;top:0;left:0;width:32px;height:32px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.88rem}
+.step h3{font-size:1.3rem;margin-bottom:9px}
+.step p{font-size:1.02rem;color:#1e2a24b3}
+
+.learn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:40px}
+.learn{border:1.5px solid #ffffff2e;border-radius:15px;padding:30px;background:#ffffff08;transition:transform .28s,background .28s}
+.learn:hover{transform:translateY(-5px);background:#ffffff12}
+.learn h3{font-size:1.36rem;margin-bottom:9px}
+.learn p{font-size:1.04rem;color:#eeeee6c4}
+
+.cta{background:var(--cream);text-align:center;padding-block:130px}
+.cta h2{font-size:clamp(2.4rem,5.6vw,4.4rem);position:relative}
+.cta p{margin:20px auto 34px;max-width:46ch;opacity:.72;font-size:1.12rem}
+.cta .actions{justify-content:center}
+footer{background:var(--ink);color:var(--paper);padding:36px var(--pad);font-size:1rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{opacity:.7;font-weight:700}
+footer a:hover{opacity:1;text-decoration:underline}
+
+[data-r]{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.2,1)}
+[data-r].on{opacity:1;transform:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nw{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;transform-origin:50% 85%;transition:transform .28s cubic-bezier(.34,1.56,.64,1);will-change:transform}
+.ch.up{transform:scale(1.45)}.ch.near{transform:scale(1.18)}
+.ptitle,.stitle,.cta h2{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+
+.lb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:28px;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .32s ease,visibility 0s linear .32s}
+.lb.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease,visibility 0s linear 0s}
+.lb::before{content:"";position:absolute;inset:0;background:rgba(30,42,36,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.lb-card{position:relative;max-width:min(88vw,880px);background:#fff;border:2px solid var(--ink);box-shadow:22px 22px 0 rgba(47,93,70,.32);padding:18px;
+  transform:scale(.86) translateY(18px);opacity:0;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .32s ease}
+.lb.show .lb-card{transform:none;opacity:1}
+.lb-media{display:grid;place-items:center}
+.lb-media img{max-width:100%;max-height:70vh;width:auto;height:auto;object-fit:contain}
+.lb-media .mock{width:min(86vw,900px);border:0}
+.lb-media.swap>*{animation:lbswap .3s ease both}
+@keyframes lbswap{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.lb.is-logo .lb-card{max-width:min(70vw,380px);padding:26px}
+.lb.is-logo .lb-media img,.lb.is-logo .lb-media svg{width:min(54vw,220px);height:min(54vw,220px);max-height:none}
+.lb-cap{margin-top:12px;font-weight:700;text-align:center;font-size:1.05rem}
+.lb-cap small{display:block;font-weight:400;opacity:.65;font-size:.88rem}
+.lb.is-logo.show{pointer-events:none}
+
+.demo-modal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:28px;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .32s ease,visibility 0s linear .32s}
+.demo-modal.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease,visibility 0s linear 0s}
+.demo-modal::before{content:"";position:absolute;inset:0;background:rgba(30,42,36,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.demo-panel{position:relative;width:100%;max-width:min(92vw,820px);max-height:88vh;overflow:auto;background:#fff;border:2px solid var(--ink);
+  border-radius:18px;box-shadow:22px 22px 0 rgba(47,93,70,.3);padding:32px;
+  transform:scale(.9) translateY(16px);opacity:0;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .32s ease}
+.demo-modal.show .demo-panel{transform:none;opacity:1}
+.demo-close{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;background:var(--sand);border:1.5px solid #1e2a2433;
+  font-size:1.6rem;line-height:1;display:grid;place-items:center;transition:background .2s,transform .2s;z-index:2}
+.demo-close:hover{background:var(--moss);color:#fff;transform:rotate(90deg)}
+.demo-title{font:400 2rem/1.1 Anton,sans-serif;text-transform:uppercase;margin-bottom:8px;padding-right:52px}
+.demo-desc{font-size:1.04rem;color:#1e2a24b3;margin-bottom:26px}
+
+.demo-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dstat{padding:22px;border:1.5px solid #1e2a241f;border-radius:13px;background:var(--cream)}
+.dstat:nth-child(2){background:var(--sage)}
+.dstat-label{font-size:.86rem;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.dstat-value{font:400 2.15rem/1 Anton,sans-serif;letter-spacing:-.01em}
+.dstat-sub{font-size:.84rem;font-weight:700;color:var(--moss);margin-top:8px}
+
+/* AUTH */
+.demo-auth{display:flex;flex-direction:column;gap:16px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:4px}
+.auth-tabs button{padding:9px 18px;border:1.5px solid #1e2a2433;border-radius:999px;font-size:.95rem;font-weight:700;transition:background .2s,border-color .2s,color .2s}
+.auth-tabs button.active{background:var(--moss);border-color:var(--moss);color:#fff}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.auth-field{display:flex;flex-direction:column;gap:6px}
+.auth-field label{font-size:.86rem;font-weight:700;opacity:.7}
+.auth-field input{padding:12px 14px;border:1.5px solid #1e2a2433;border-radius:9px;font:inherit;font-size:1rem;background:#fff;color:var(--ink);transition:border-color .2s}
+.auth-field input:focus{outline:none;border-color:var(--moss)}
+.auth-btn{padding:13px 20px;border:2px solid var(--moss);border-radius:10px;background:var(--moss);color:#fff;font-weight:700;font-size:1rem;transition:transform .2s,box-shadow .2s}
+.auth-btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1e2a2433}
+.auth-msg{font-size:.92rem;color:var(--moss);font-weight:700;min-height:1.4em}
+.auth-msg.err{color:var(--prio-high)}
+.auth-dash{background:var(--cream);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.auth-dash-head{display:flex;align-items:center;gap:12px}
+.auth-av{width:44px;height:44px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.05rem}
+.auth-dash-name{font-weight:700;font-size:1.05rem}
+.auth-dash-mail{font-size:.86rem;opacity:.65}
+.auth-logout{align-self:flex-start;padding:9px 16px;border:1.5px solid var(--ink);border-radius:9px;font-weight:700;font-size:.9rem;transition:background .2s,color .2s}
+.auth-logout:hover{background:var(--ink);color:#fff}
+.auth-hint{font-size:.82rem;opacity:.65;font-style:italic;padding-left:4px}
+
+/* PROJECTS */
+.demo-projects{display:flex;flex-direction:column;gap:14px}
+.proj-form{display:flex;gap:10px}
+.proj-form input{flex:1;padding:12px 14px;border:1.5px solid #1e2a2433;border-radius:9px;font:inherit;font-size:1rem;background:#fff;color:var(--ink)}
+.proj-form input:focus{outline:none;border-color:var(--moss)}
+.proj-form button{padding:12px 20px;border:2px solid var(--moss);border-radius:9px;background:var(--moss);color:#fff;font-weight:700;font-size:.95rem;transition:transform .2s,box-shadow .2s}
+.proj-form button:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1e2a2433}
+.proj-list{display:flex;flex-direction:column;gap:9px}
+.proj-row{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--cream);border:1.5px solid #1e2a241a;border-radius:11px;transition:opacity .3s}
+.proj-row.archived{opacity:.55}
+.proj-dot{width:14px;height:14px;border-radius:4px;flex:none}
+.proj-info{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.proj-name{font-weight:700;font-size:1rem}
+.proj-row.archived .proj-name{text-decoration:line-through}
+.proj-meta{font-size:.85rem;opacity:.65}
+.proj-actions{display:flex;gap:6px;flex:none}
+.proj-arch{padding:5px 12px;border:1.5px solid #1e2a2433;border-radius:999px;font-size:.76rem;font-weight:700;transition:background .2s,color .2s,border-color .2s}
+.proj-arch:hover{background:var(--prio-med);color:#fff;border-color:var(--prio-med)}
+.proj-row.archived .proj-arch{background:var(--moss);color:#fff;border-color:var(--moss)}
+.proj-del{width:32px;height:32px;border-radius:50%;background:#fff;border:1.5px solid #1e2a2433;font-size:1.15rem;line-height:1;display:grid;place-items:center;transition:background .2s,color .2s}
+.proj-del:hover{background:var(--prio-high);color:#fff;border-color:var(--prio-high)}
+.proj-members-title{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.75;margin-top:6px}
+.proj-mem-list{display:flex;flex-direction:column;gap:6px}
+.proj-mem{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--cream);border:1.5px solid #1e2a241a;border-radius:9px;font-size:.9rem}
+.proj-mem-av{width:30px;height:30px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none}
+.proj-mem:nth-child(2) .proj-mem-av{background:var(--prio-med)}
+.proj-mem:nth-child(3) .proj-mem-av{background:var(--prio-low)}
+.proj-mem-nm{flex:1;font-weight:700}
+.proj-mem-role{padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.proj-mem-role.owner{background:var(--moss);color:#fff}
+.proj-mem-role.admin{background:var(--prio-med);color:#fff}
+.proj-mem-role.member{background:var(--sand);color:var(--ink)}
+
+/* TASKS */
+.demo-tasks{display:flex;flex-direction:column;gap:14px}
+.task-form{display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--cream);border:1.5px solid #1e2a241f;border-radius:12px}
+.task-form input,.task-form select,.task-form textarea{padding:11px 13px;border:1.5px solid #1e2a2433;border-radius:9px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink);width:100%;font-family:inherit}
+.task-form input:focus,.task-form select:focus,.task-form textarea:focus{outline:none;border-color:var(--moss)}
+.task-form textarea{min-height:64px;resize:vertical}
+.task-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.task-form button[type="submit"]{padding:11px 20px;border:2px solid var(--moss);border-radius:9px;background:var(--moss);color:#fff;font-weight:700;font-size:.95rem;transition:transform .2s,box-shadow .2s;align-self:flex-start}
+.task-form button[type="submit"]:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1e2a2433}
+.task-list{display:flex;flex-direction:column;gap:9px;max-height:260px;overflow:auto}
+.task-row{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--cream);border:1.5px solid #1e2a241a;border-left:4px solid var(--moss);border-radius:10px}
+.task-row.hi{border-left-color:var(--prio-high)}
+.task-row.med{border-left-color:var(--prio-med)}
+.task-row.lo{border-left-color:var(--prio-low)}
+.task-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.task-title{font-weight:700;font-size:.95rem;line-height:1.3}
+.task-row.done .task-title{text-decoration:line-through;opacity:.6}
+.task-meta{font-size:.78rem;opacity:.7;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.task-badge{padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:700;letter-spacing:.03em}
+.task-badge.hi{background:var(--prio-high);color:#fff}
+.task-badge.med{background:var(--prio-med);color:#fff}
+.task-badge.lo{background:var(--prio-low);color:#fff}
+.task-badge.status{background:var(--sand);color:var(--ink)}
+.task-badge.status.done{background:var(--moss);color:#fff}
+.task-actions{display:flex;gap:4px;flex:none}
+.task-act{width:28px;height:28px;border-radius:6px;background:#fff;border:1.5px solid #1e2a2433;font-size:.9rem;line-height:1;display:grid;place-items:center;transition:background .2s,color .2s}
+.task-act:hover{background:var(--moss);color:#fff;border-color:var(--moss)}
+.task-act.del:hover{background:var(--prio-high);border-color:var(--prio-high)}
+
+/* KANBAN */
+.demo-kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kcol{background:#f1f2ea;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:220px}
+.kcol-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.92rem;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.kcol-head span{background:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem;opacity:1}
+.klist{display:flex;flex-direction:column;gap:8px}
+.kcard{background:#fff;border:1.5px solid #1e2a2420;border-left:4px solid var(--moss);border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.kcard.hi{border-left-color:var(--prio-high)}
+.kcard.med{border-left-color:var(--prio-med)}
+.kcard.lo{border-left-color:var(--prio-low)}
+.kcard-title{font-weight:700;font-size:.95rem;line-height:1.3}
+.kcard-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kcard-prio{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.65}
+.kcard-btns{display:flex;gap:4px}
+.kcard-btn{width:28px;height:28px;border-radius:7px;background:var(--cream);border:1.5px solid #1e2a2433;font-size:.9rem;line-height:1;display:grid;place-items:center;transition:background .2s,color .2s}
+.kcard-btn:hover:not(:disabled){background:var(--moss);color:#fff;border-color:var(--moss)}
+.kcard-btn:disabled{opacity:.35;cursor:not-allowed}
+.kcard-empty{font-size:.85rem;opacity:.5;padding:8px;text-align:center}
+
+/* FILTER */
+.demo-filter{display:flex;flex-direction:column;gap:16px}
+.filter-top{display:flex;flex-direction:column;gap:12px}
+.filter-input{width:100%;padding:12px 14px;border:1.5px solid #1e2a2433;border-radius:9px;font:inherit;font-size:1rem;background:#fff;color:var(--ink)}
+.filter-input:focus{outline:none;border-color:var(--moss)}
+.filter-row{display:flex;flex-wrap:wrap;gap:8px}
+.filter-row label{font-size:.82rem;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.04em;align-self:center;min-width:70px}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap}
+.filter-chips button{padding:6px 14px;border:1.5px solid #1e2a2433;border-radius:999px;font-size:.85rem;font-weight:700;transition:background .2s,border-color .2s,color .2s}
+.filter-chips button.active{background:var(--moss);border-color:var(--moss);color:#fff}
+.filter-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto}
+.filter-task{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--cream);border:1.5px solid #1e2a241a;border-radius:10px}
+.filter-prio{width:10px;height:10px;border-radius:3px;flex:none}
+.filter-prio.hi{background:var(--prio-high)}
+.filter-prio.med{background:var(--prio-med)}
+.filter-prio.lo{background:var(--prio-low)}
+.filter-task-name{flex:1;font-weight:700;font-size:.92rem;min-width:0}
+.filter-task small{font-size:.75rem;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.04em}
+.filter-empty{padding:24px;text-align:center;font-size:.95rem;opacity:.6;background:var(--cream);border-radius:11px}
+.filter-count{font-size:.85rem;opacity:.65;font-weight:700}
+
+/* SECURITY */
+.demo-security{display:flex;flex-direction:column;gap:14px}
+.sec-panel{padding:18px;background:var(--cream);border:1.5px solid #1e2a241f;border-radius:12px;display:flex;flex-direction:column;gap:12px}
+.sec-panel label{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.sec-panel select{padding:11px 14px;border:1.5px solid #1e2a2433;border-radius:9px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink)}
+.sec-panel select:focus{outline:none;border-color:var(--moss)}
+.sec-panel button{padding:12px 22px;border:2px solid var(--moss);border-radius:10px;background:var(--moss);color:#fff;font-weight:700;font-size:.95rem;align-self:flex-start;transition:transform .2s,box-shadow .2s}
+.sec-panel button:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1e2a2433}
+.sec-response{padding:18px;background:#1e2a24;color:#eeeee6;border-radius:12px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.85rem;line-height:1.65;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;display:none}
+.sec-response.show{opacity:1;transform:none;display:block}
+.sec-status{font-weight:700;font-size:1.05rem;display:block;margin-bottom:6px}
+.sec-status.ok{color:#7dd47f}
+.sec-status.err{color:#ff7a5c}
+.sec-response pre{margin:0;white-space:pre-wrap;font-family:inherit}
+
+@media(max-width:980px){
+  .hero-grid,.ov-grid{grid-template-columns:1fr}
+  .feat-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .step:nth-child(2)::before{right:50%}
+  .browser{transform:none}
+  .hero-visual{max-width:720px}
+}
+@media(max-width:680px){
+  .feat-grid,.shot-grid,.learn-grid,.steps{grid-template-columns:1fr}
+  .step::before{display:none}
+  .step{padding-top:0;padding-left:42px}
+  .step .num{top:0;left:0}
+  .stats{gap:28px}
+  section{padding-block:84px}
+  .demo-modal{padding:16px}
+  .demo-panel{padding:24px;max-height:92vh}
+  .demo-stats,.demo-kanban{grid-template-columns:1fr}
+  .task-form-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  [data-r]{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<header class="topbar">
+  <a class="back" href="/index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+    Portofolio
+  </a>
+  <div class="tb-title">TaskFlow</div>
+  <a class="tb-gh" href="https://github.com/deyga/web-task-menegement" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+    GitHub
+  </a>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="inner hero-grid">
+    <div>
+      <div class="eyebrow" data-r>Proyek Web Full-Stack · 2026</div>
+      <h1 class="ptitle" data-r="1">Task<span>Flow</span></h1>
+      <p class="lead" data-r="2">Aplikasi manajemen tugas kolaboratif  pengguna register &amp; login, membuat project, mengelola anggota, CRUD task lengkap dengan prioritas dan deadline, papan Kanban, pencarian &amp; filter, plus API yang aman.</p>
+      <div class="pills" data-r="2">
+        
+        <span class="pill">TypeScript</span>
+        
+        <span class="pill">Tailwind CSS</span>
+        
+        <span class="pill">PostgreSQL</span>
+        <span class="pill">Prisma</span>
+      </div>
+      <div class="actions" data-r="3">
+        <a class="btn solid" href="https://github.com/deyga/web-task-menegement" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          Lihat Kode
+        </a>
+        <a class="btn" href="https://www.linkedin.com/in/dewa-made-mahayoga-028080321/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.400 20.500h-3.600v-5.600c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900v5.700H9.400V9h3.400v1.600c.5-.9 1.600-1.800 3.400-1.800 3.600 0 4.300 2.400 4.300 5.500zM5.300 7.400a2.100 2.100 0 1 1 0-4.100 2.100 2.100 0 0 1 0 4.100zM7.100 20.500H3.600V9h3.500z"/></svg>
+          LinkedIn
+        </a>
+        <a class="link-down" href="#features">Lihat fitur ↓</a>
+      </div>
+      <div class="stats" data-r="4">
+        <div><div class="sn" data-count="7">0</div><div class="sl">Modul utama</div></div>
+        <div><div class="sn" data-count="10">0</div><div class="sl">Teknologi</div></div>
+        <div><div class="sn" data-count="100" data-suffix="%">0</div><div class="sl">Responsif</div></div>
+      </div>
+    </div>
+
+    <div class="hero-visual" data-r="2">
+      <div class="browser" role="img" aria-label="Pratinjau papan Kanban TaskFlow">
+        <div class="b-head"><span></span><span></span><span></span><div class="b-url"></div></div>
+        <div class="b-body">
+          <aside class="b-side">
+            <div class="b-logo"></div>
+            <i class="on"></i><i></i><i></i><i></i>
+          </aside>
+          <div class="b-main">
+            <div class="b-top"><div class="b-h"></div><div class="b-chip"></div></div>
+            <div class="b-kanban">
+              <div class="b-col">
+                <div class="b-col-h"></div>
+                <div class="b-kcard hi"><b></b><i></i></div>
+                <div class="b-kcard med"><b></b><i></i></div>
+              </div>
+              <div class="b-col">
+                <div class="b-col-h"></div>
+                <div class="b-kcard lo"><b></b><i></i></div>
+              </div>
+              <div class="b-col">
+                <div class="b-col-h"></div>
+                <div class="b-kcard"><b></b><i></i></div>
+                <div class="b-kcard lo"><b></b><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview" class="dark">
+  <div class="inner">
+    <div class="eyebrow" data-r>Gambaran</div>
+    <h2 class="stitle" data-r="1">Tugas tim, satu papan, satu sumber</h2>
+    <div class="ov-grid">
+      <div class="ov-text" data-r="2">
+        <p>TaskFlow memindahkan pengelolaan tugas dari chat dan spreadsheet ke satu aplikasi web. Pengguna register &amp; login dengan aman, membuat project untuk tiap pekerjaan, lalu mengundang anggota dengan peran sederhana.</p>
+        <p>Di dalam project, task dikelola lengkap: judul, deskripsi, status, prioritas (Low/Medium/High), deadline, dan assignee. Semua bisa dicari dan difilter, plus tampil di papan Kanban tiga kolom.</p>
+        <p>Di sisi server, <code>Express</code> + <code>TypeScript</code> menyediakan REST API dengan validasi input, autentikasi JWT, dan otorisasi per project. <code>Prisma ORM</code> menyederhanakan akses ke <code>PostgreSQL</code>. Antarmuka client dibangun dengan <code>React</code> + <code>TypeScript</code> dan <code>Tailwind CSS</code>.</p>
+      </div>
+      <div data-r="3">
+        <div class="note">
+          <div class="n-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div>
+            <h3>Masalah</h3>
+            <p>Tim kecil mencatat tugas di chat dan spreadsheet  sulit dilacak, sulit dibagi, dan tidak ada gambaran progres yang bisa diandalkan.</p>
+          </div>
+        </div>
+        <div class="note">
+          <div class="n-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div>
+          <div>
+            <h3>Pendekatan</h3>
+            <p>Monorepo <code>client</code> + <code>server</code>: API Express dengan JWT + Prisma, client React dengan TypeScript. Tipe dibagi agar kontrak API konsisten antara frontend dan backend.</p>
+          </div>
+        </div>
+        <div class="note">
+          <div class="n-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div>
+            <h3>Hasil</h3>
+            <p>Tujuh modul utama: Authentication, Dashboard, Project Management, Task Management, Kanban Board, Search &amp; Filter, dan Backend Security.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="inner">
+    <div class="eyebrow" data-r>Fitur</div>
+    <h2 class="stitle" data-r="1">Modul yang tersedia</h2>
+    <p class="sub" data-r="2">Tujuh modul utama klik untuk lihat fitur.</p>
+    <div class="feat-grid">
+      <article class="feat" data-r="2" role="button" tabindex="0" data-demo="auth">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+        <h3>Authentication</h3>
+        <p>Register akun, login &amp; logout. Password di-hash sebelum disimpan. Halaman yang membutuhkan login terlindungi.</p>
+        <span class="f-hint">LIHAT FITUR →</span>
+      </article>
+      <article class="feat" data-r="3" role="button" tabindex="0" data-demo="dashboard">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-6 3 3 5-7"/></svg></div>
+        <h3>Dashboard</h3>
+        <p>Daftar project, ringkasan jumlah project &amp; task, task yang sedang dikerjakan, dan task yang mendekati deadline.</p>
+        <span class="f-hint">LIHAT FITUR →</span>
+      </article>
+      <article class="feat" data-r="4" role="button" tabindex="0" data-demo="projects">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
+        <h3>Project Management</h3>
+        <p>Membuat, mengedit, melihat detail, dan mengarsipkan project. Kelola anggota dengan role Owner/Admin/Member.</p>
+        <span class="f-hint">LIHAT FITUR →</span>
+      </article>
+      <article class="feat" data-r="2" role="button" tabindex="0" data-demo="tasks">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <h3>Task Management</h3>
+        <p>CRUD task lengkap: judul, deskripsi, status, prioritas (Low/Medium/High), deadline, dan assignee.</p>
+        <span class="f-hint">LIHAT FITUR →</span>
+      </article>
+      <article class="feat" data-r="3" role="button" tabindex="0" data-demo="kanban">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="10" rx="1"/></svg></div>
+        <h3>Kanban Board</h3>
+        <p>Tiga kolom To Do / In Progress / Done. Task dikelompokkan per status; pindah kolom lewat tombol atau drag.</p>
+        <span class="f-hint">LIHAT FITUR →</span>
+      </article>
+      <article class="feat" data-r="4" role="button" tabindex="0" data-demo="filter">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <h3>Search &amp; Filter</h3>
+        <p>Cari berdasarkan judul, filter berdasarkan status, prioritas, dan assignee — semuanya bisa digabung.</p>
+        <span class="f-hint">LIHAT FITUR →</span>
+      </article>
+      <article class="feat" data-r="2" role="button" tabindex="0" data-demo="security">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+        <h3>Backend Security</h3>
+        <p>Validasi input, autentikasi &amp; otorisasi, pembatasan akses per project, dan penanganan error API yang konsisten.</p>
+        <span class="f-hint">LIHAT FITUR →</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="inner">
+    <div class="eyebrow" data-r>Tampilan</div>
+    <h2 class="stitle" data-r="1">Cuplikan antarmuka</h2>
+    <p class="sub" data-r="2">Klik salah satu gambar untuk memperbesar.</p>
+
+    <div class="shot-grid">
+      <figure class="shot" tabindex="0" role="button" aria-label="Perbesar gambar halaman login"
+        data-title="Halaman Login" data-sub="Autentikasi JWT" data-r="2">
+        <div class="frame">
+          <img src="/assetProyek/halamanLoginTaskFlow.png" alt="Halaman login TaskFlow" loading="lazy"
+            onload="this.closest('.shot').classList.add('has-shot')" onerror="this.remove()">
+          <div class="mock mock-auth">
+            <div class="m-form">
+              <h4></h4>
+              <input type="text" disabled>
+              <input type="password" disabled>
+              <button type="button" disabled></button>
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>Halaman Login</strong><span>Autentikasi</span></figcaption>
+      </figure>
+
+      <figure class="shot" tabindex="0" role="button" aria-label="Perbesar gambar papan Kanban"
+        data-title="Papan Kanban" data-sub="To Do / In Progress / Done" data-r="3">
+        <div class="frame">
+          <img src="/assetProyek/papanKanban.png" alt="Papan Kanban TaskFlow" loading="lazy"
+            onload="this.closest('.shot').classList.add('has-shot')" onerror="this.remove()">
+          <div class="mock mock-kanban">
+            <div class="m-col">
+              <div class="m-col-h"></div>
+              <div class="m-card hi"><b></b><i></i></div>
+              <div class="m-card med"><b></b><i></i></div>
+              <div class="m-card lo"><b></b><i></i></div>
+            </div>
+            <div class="m-col">
+              <div class="m-col-h"></div>
+              <div class="m-card med"><b></b><i></i></div>
+              <div class="m-card"><b></b><i></i></div>
+            </div>
+            <div class="m-col">
+              <div class="m-col-h"></div>
+              <div class="m-card lo"><b></b><i></i></div>
+              <div class="m-card hi"><b></b><i></i></div>
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>Papan Kanban</strong><span>To Do / In Progress / Done</span></figcaption>
+      </figure>
+
+      <figure class="shot" tabindex="0" role="button" aria-label="Perbesar gambar dasbor"
+        data-title="Dashboard" data-sub="Ringkasan project &amp; task" data-r="2">
+        <div class="frame">
+          <img src="/assetProyek/dashboardTaskflow.png" alt="Dashboard TaskFlow" loading="lazy"
+            onload="this.closest('.shot').classList.add('has-shot')" onerror="this.remove()">
+          <div class="mock mock-dash2">
+            <div class="m-cards"><b></b><b></b><b></b></div>
+            <div class="m-hbars">
+              <div class="m-hbar"><div class="lbl"></div><div class="bar"><i style="--w:78%"></i></div></div>
+              <div class="m-hbar"><div class="lbl"></div><div class="bar"><i style="--w:52%"></i></div></div>
+              <div class="m-hbar"><div class="lbl"></div><div class="bar"><i style="--w:36%"></i></div></div>
+              <div class="m-hbar"><div class="lbl"></div><div class="bar"><i style="--w:18%"></i></div></div>
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>Dashboard</strong><span>Ringkasan</span></figcaption>
+      </figure>
+
+      <figure class="shot" tabindex="0" role="button" aria-label="Perbesar gambar anggota tim"
+        data-title="Anggota Project" data-sub="Owner / Admin / Member" data-r="3">
+        <div class="frame">
+          <img src="/asset/taskflow-4.png" alt="Daftar anggota project TaskFlow" loading="lazy"
+            onload="this.closest('.shot').classList.add('has-shot')" onerror="this.remove()">
+          <div class="mock mock-members">
+            <div class="m-row"><div class="m-av">D</div><b></b><i></i></div>
+            <div class="m-row"><div class="m-av">A</div><b></b><i></i></div>
+            <div class="m-row"><div class="m-av">M</div><b></b><i></i></div>
+          </div>
+        </div>
+        <figcaption><strong>Anggota Project</strong><span>Owner / Admin / Member</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="stack">
+  <div class="inner">
+    <div class="eyebrow" data-r>Teknologi</div>
+    <h2 class="stitle" data-r="1">Yang dipakai</h2>
+    <p class="sub" data-r="2">Arahkan kursor atau klik logo untuk melihat lebih besar.</p>
+    <div class="stack-grid" data-r="2">
+      
+      <button class="tile" data-name="TypeScript" aria-label="TypeScript"><img src="https://cdn.simpleicons.org/typescript" alt="TypeScript" loading="lazy" onerror="this.parentElement.remove()"><span>TypeScript</span></button>
+      
+      <button class="tile" data-name="Tailwind CSS" aria-label="Tailwind CSS"><img src="https://cdn.simpleicons.org/tailwindcss" alt="Tailwind CSS" loading="lazy" onerror="this.parentElement.remove()"><span>Tailwind</span></button>
+      
+      <button class="tile" data-name="PostgreSQL" aria-label="PostgreSQL"><img src="https://cdn.simpleicons.org/postgresql" alt="PostgreSQL" loading="lazy" onerror="this.parentElement.remove()"><span>PostgreSQL</span></button>
+      <button class="tile" data-name="Prisma" aria-label="Prisma"><img src="https://cdn.simpleicons.org/prisma" alt="Prisma" loading="lazy" onerror="this.parentElement.remove()"><span>Prisma</span></button>
+      <button class="tile" data-name="JWT" aria-label="JWT"><img src="https://cdn.simpleicons.org/jsonwebtokens" alt="JWT" loading="lazy" onerror="this.parentElement.remove()"><span>JWT</span></button>
+      <button class="tile" data-name="Git" aria-label="Git"><img src="https://cdn.simpleicons.org/git" alt="Git" loading="lazy" onerror="this.parentElement.remove()"><span>Git</span></button>
+    </div>
+    <p class="stack-note" data-r="3">Frontend React + TypeScript, backend Express + TypeScript, database PostgreSQL lewat Prisma ORM.</p>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="inner">
+    <div class="eyebrow" data-r>Proses</div>
+    <h2 class="stitle" data-r="1">Bagaimana dibangun</h2>
+    <p class="sub" data-r="2">Empat tahap dari kebutuhan sampai siap dipakai tim.</p>
+    <div class="steps">
+      <div class="step" data-r="2">
+        <span class="num">1</span>
+        <h3>Analisis &amp; Rancang Data</h3>
+        <p>Menentukan entitas inti (User, Project, Member, Task) dan skema relasi lewat Prisma schema.</p>
+      </div>
+      <div class="step" data-r="3">
+        <span class="num">2</span>
+        <h3>Bangun API</h3>
+        <p>Express + TypeScript: endpoint auth, projects, members, tasks, dashboard. JWT untuk sesi, middleware authorization per project.</p>
+      </div>
+      <div class="step" data-r="4">
+        <span class="num">3</span>
+        <h3>Bangun Client</h3>
+        <p>React + TypeScript + Vite: halaman auth, dashboard, project detail, kanban, form CRUD task, dan filter.</p>
+      </div>
+      <div class="step" data-r="4">
+        <span class="num">4</span>
+        <h3>Uji &amp; Rapikan</h3>
+        <p>Uji alur end-to-end: register, buat project, undang anggota, CRUD task, kanban, filter, error 401/403/422.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEARNINGS -->
+<section id="learnings" class="dark">
+  <div class="inner">
+    <div class="eyebrow" data-r>Catatan</div>
+    <h2 class="stitle" data-r="1">Yang saya pelajari</h2>
+    <div class="learn-grid">
+      <article class="learn" data-r="2">
+        <h3>TypeScript end-to-end</h3>
+        <p>Tipe dibagi antara client dan server — data shape task dan project konsisten, error lebih cepat tertangkap saat compile.</p>
+      </article>
+      <article class="learn" data-r="3">
+        <h3>Prisma ORM</h3>
+        <p>Relasi Project ↔ Task ↔ Member jadi eksplisit di schema. Query jadi type-safe dan migrasi terkelola.</p>
+      </article>
+      <article class="learn" data-r="4">
+        <h3>Authorization per project</h3>
+        <p>Setiap request dicek terhadap keanggotaan — user hanya bisa mengakses project yang diizinkan, bukan sekadar login.</p>
+      </article>
+      <article class="learn" data-r="4">
+        <h3>Error API yang konsisten</h3>
+        <p>401 (unauthorized), 403 (forbidden), 422 (validation error) dengan bentuk respons seragam — client tinggal memetakan ke UI.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="cta">
+  <div class="inner">
+    <h2 data-r>Punya tim yang butuh papan tugas serupa?</h2>
+    <p data-r="1">Lihat proyek lain atau hubungi saya untuk diskusi.</p>
+    <div class="actions" data-r="2">
+      <a class="btn solid" href="index.html#projects">Kembali ke Portofolio</a>
+      <a class="btn" href="mailto:yogam6754@gmail.com">Hubungi Saya</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>© 2026 Dewa Made Mahayoga</p>
+  <p><a href="/index.html">Portofolio</a> · <a href="https://github.com/deyga" target="_blank" rel="noopener">GitHub</a></p>
+</footer>
+
+<div class="lb" id="lb" aria-hidden="true">
+  <div class="lb-card">
+    <div class="lb-media" id="lb-media"></div>
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+</div>
+
+<div class="demo-modal" id="demoModal" aria-hidden="true">
+  <div class="demo-panel" role="dialog" aria-modal="true">
+    <button class="demo-close" id="demoClose" aria-label="Tutup">&times;</button>
+    <div id="demoBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progress = document.getElementById('progress');
+  const topbar = document.querySelector('.topbar');
+  let ticking = false;
+  function onScroll(){
+    if(ticking) return;
+    requestAnimationFrame(()=>{
+      const y = window.scrollY;
+      topbar.classList.toggle('scrolled', y > 10);
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const p = h > 0 ? Math.min(y / h, 1) : 0;
+      progress.style.transform = 'scaleX(' + p + ')';
+      ticking = false;
+    });
+    ticking = true;
+  }
+  addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  const revealEls = document.querySelectorAll('[data-r]');
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ en.target.classList.add('on'); io.unobserve(en.target); }
+    });
+  }, {threshold:.08, rootMargin:'0px 0px -50px 0px'});
+  revealEls.forEach(el=>io.observe(el));
+
+  let animId = null;
+  function cancelAnim(){
+    if(animId){ cancelAnimationFrame(animId); animId = null; document.documentElement.style.scrollBehavior = ''; }
+  }
+  addEventListener('wheel', cancelAnim, {passive:true});
+  addEventListener('touchstart', cancelAnim, {passive:true});
+  function ease(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function smoothTo(y){
+    if(reduced){ window.scrollTo(0, y); return; }
+    cancelAnim();
+    const startY = window.scrollY;
+    const dist = y - startY;
+    if(Math.abs(dist) < 2){ window.scrollTo(0, y); return; }
+    const dur = Math.min(1100, Math.max(450, Math.abs(dist) * .55));
+    const t0 = performance.now();
+    const root = document.documentElement;
+    root.style.scrollBehavior = 'auto';
+    function step(now){
+      const p = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, startY + dist * ease(p));
+      if(p < 1){ animId = requestAnimationFrame(step); }
+      else { animId = null; root.style.scrollBehavior = ''; }
+    }
+    animId = requestAnimationFrame(step);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click', e=>{
+      const href = a.getAttribute('href');
+      if(!href || href === '#') return;
+      const target = document.querySelector(href);
+      if(!target) return;
+      e.preventDefault();
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 84);
+      smoothTo(top);
+    });
+  });
+
+  function runCounter(el){
+    if(reduced){ el.textContent = (el.dataset.count || '') + (el.dataset.suffix || ''); return; }
+    const target = parseInt(el.dataset.count, 10) || 0;
+    const suffix = el.dataset.suffix || '';
+    const dur = 1200;
+    const t0 = performance.now();
+    function step(now){
+      const p = Math.min(1, (now - t0) / dur);
+      const val = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      el.textContent = val + suffix;
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  const counters = document.querySelectorAll('[data-count]');
+  const cIO = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ runCounter(en.target); cIO.unobserve(en.target); }
+    });
+  }, {threshold:.5});
+  counters.forEach(c=>cIO.observe(c));
+
+  function letters(root){
+    const text = [...root.childNodes].map(n=>n.nodeName === 'BR' ? ' ' : n.textContent).join('').replace(/\s+/g,' ').trim();
+    const walk = node => [...node.childNodes].forEach(n=>{
+      if(n.nodeType === 3){
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(tok=>{
+          if(!tok) return;
+          if(/^\s+$/.test(tok)){ frag.append(' '); return; }
+          const w = document.createElement('span');
+          w.className = 'nw'; w.setAttribute('aria-hidden','true');
+          [...tok].forEach(c=>{
+            const s = document.createElement('span');
+            s.className = 'ch'; s.textContent = c; w.append(s);
+          });
+          frag.append(w);
+        });
+        n.replaceWith(frag);
+      } else if(n.nodeType === 1 && n.tagName !== 'BR'){ walk(n); }
+    });
+    walk(root);
+    const sr = document.createElement('span');
+    sr.className = 'sr'; sr.textContent = text; root.prepend(sr);
+    return [...root.querySelectorAll('.ch')];
+  }
+  function grow(root){
+    const chs = letters(root); let cur = -2, timer;
+    const set = i=>{
+      if(i === cur) return;
+      cur = i;
+      chs.forEach((c,k)=>{
+        c.className = 'ch' + (k === i ? ' up' : (i >= 0 && Math.abs(k - i) === 1 ? ' near' : ''));
+      });
+    };
+    const at = (x,y)=>{
+      const c = document.elementFromPoint(x,y)?.closest('.ch');
+      return c && root.contains(c) ? chs.indexOf(c) : -1;
+    };
+    root.addEventListener('pointermove', e=>{
+      if(e.pointerType === 'mouse') set(at(e.clientX, e.clientY));
+    });
+    root.addEventListener('pointerleave', e=>{
+      if(e.pointerType === 'mouse') set(-1);
+    });
+    const touch = e=>{
+      clearTimeout(timer);
+      const p = e.touches[0];
+      if(p) set(at(p.clientX, p.clientY));
+    };
+    const release = ()=>{
+      clearTimeout(timer);
+      timer = setTimeout(()=>set(-1), 350);
+    };
+    root.addEventListener('touchstart', touch, {passive:true});
+    root.addEventListener('touchmove', touch, {passive:true});
+    root.addEventListener('touchend', release);
+    root.addEventListener('touchcancel', release);
+  }
+  document.querySelectorAll('.ptitle,.stitle,.cta h2').forEach(grow);
+
+  const lb = document.getElementById('lb');
+  const lbMedia = document.getElementById('lb-media');
+  const lbCap = document.getElementById('lb-cap');
+  let hideT = null, key = '';
+  function showLB(media, title, sub, isLogo, k){
+    clearTimeout(hideT);
+    const kk = k || title || '';
+    if(lb.classList.contains('show') && key === kk) return;
+    key = kk;
+    lbMedia.replaceChildren();
+    if(media) lbMedia.append(media);
+    lbCap.replaceChildren();
+    const t = document.createElement('div'); t.textContent = title || ''; lbCap.append(t);
+    if(sub){ const s = document.createElement('small'); s.textContent = sub; lbCap.append(s); }
+    lb.classList.toggle('is-logo', !!isLogo);
+    lb.classList.add('show'); lb.setAttribute('aria-hidden','false');
+    lbMedia.classList.remove('swap');
+    void lbMedia.offsetWidth;
+    lbMedia.classList.add('swap');
+  }
+  function hideLB(delay = 0){
+    clearTimeout(hideT);
+    hideT = setTimeout(()=>{
+      lb.classList.remove('show'); lb.setAttribute('aria-hidden','true'); key = '';
+    }, delay);
+  }
+  function openShot(shot){
+    const title = shot.dataset.title || '';
+    const sub = shot.dataset.sub || '';
+    const img = shot.querySelector('img');
+    let media = null;
+    if(img && shot.classList.contains('has-shot')){
+      const i = new Image(); i.src = img.currentSrc || img.src; i.alt = title; media = i;
+    } else {
+      const mock = shot.querySelector('.mock');
+      if(mock) media = mock.cloneNode(true);
+    }
+    if(media) showLB(media, title, sub, false, title + sub);
+  }
+  document.querySelectorAll('.shot').forEach(shot=>{
+    shot.addEventListener('click', ()=>openShot(shot));
+    shot.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openShot(shot); }
+    });
+  });
+  document.querySelectorAll('.tile').forEach(btn=>{
+    const media = btn.querySelector('img,svg');
+    const title = btn.dataset.name || '';
+    if(!media) return;
+    const reveal = ()=>showLB(media.cloneNode(true), title, '', true, title);
+    btn.addEventListener('pointerenter', e=>{ if(e.pointerType === 'mouse') reveal(); });
+    btn.addEventListener('pointerleave', e=>{ if(e.pointerType === 'mouse') hideLB(120); });
+    btn.addEventListener('focus', reveal);
+    btn.addEventListener('blur', ()=>hideLB(120));
+  });
+  lb.addEventListener('click', e=>{ if(e.target === lb) hideLB(0); });
+  addEventListener('keydown', e=>{ if(e.key === 'Escape' && lb.classList.contains('show')) hideLB(0); });
+  addEventListener('scroll', ()=>{
+    if(lb.classList.contains('show') && !lb.classList.contains('is-logo')) return;
+    if(lb.classList.contains('show')) hideLB(0);
+  }, {passive:true});
+})();
+</script>
+
+<script>
+/* ── DEMO INTERAKTIF: 7 MODUL TASKFLOW ── */
+(()=>{
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const modal = document.getElementById('demoModal');
+  const body = document.getElementById('demoBody');
+  const closeBtn = document.getElementById('demoClose');
+  if(!modal || !body || !closeBtn) return;
+
+  const DEMOS = {
+
+    /* 1. Authentication */
+    auth: {
+      title: 'Authentication',
+      desc: 'Register, login, logout. Password di-hash sebelum disimpan; halaman yang memerlukan login terlindungi.',
+      html: `
+        <div class="demo-auth">
+          <div class="auth-tabs">
+            <button data-mode="login" class="active">Login</button>
+            <button data-mode="register">Register</button>
+          </div>
+          <div id="authView"></div>
+        </div>
+      `,
+      setup(root){
+        const tabs = root.querySelectorAll('[data-mode]');
+        const view = root.querySelector('#authView');
+        let mode = 'login';
+        let loggedIn = null;
+
+        function renderLogin(){
+          view.innerHTML = `
+            <form class="auth-form" id="authForm">
+              <div class="auth-field">
+                <label>Email</label>
+                <input type="email" id="authEmail" value="dewa@taskflow.id" required>
+              </div>
+              <div class="auth-field">
+                <label>Password</label>
+                <input type="password" id="authPass" value="rahasia123" required>
+              </div>
+              <button type="submit" class="auth-btn">${mode === 'login' ? 'Masuk' : 'Daftar'}</button>
+              <div class="auth-msg" id="authMsg"></div>
+              <div class="auth-hint">Password di-hash di server sebelum disimpan ke database.</div>
+            </form>
+          `;
+          view.querySelector('#authForm').addEventListener('submit', e=>{
+            e.preventDefault();
+            const email = view.querySelector('#authEmail').value.trim();
+            const pass = view.querySelector('#authPass').value;
+            const msg = view.querySelector('#authMsg');
+            if(pass.length < 6){
+              msg.textContent = 'Password minimal 6 karakter.';
+              msg.classList.add('err');
+              return;
+            }
+            loggedIn = {email};
+            renderDash();
+          });
+        }
+
+        function renderDash(){
+          view.innerHTML = `
+            <div class="auth-dash">
+              <div class="auth-dash-head">
+                <div class="auth-av">${loggedIn.email[0].toUpperCase()}</div>
+                <div>
+                  <div class="auth-dash-name">Halo!</div>
+                  <div class="auth-dash-mail">${loggedIn.email}</div>
+                </div>
+              </div>
+              <div class="auth-hint" style="padding:0">✓ Sesi aktif — Anda bisa mengakses halaman yang memerlukan login.</div>
+              <button class="auth-logout" id="authLogout">Logout</button>
+            </div>
+          `;
+          view.querySelector('#authLogout').addEventListener('click', ()=>{
+            loggedIn = null;
+            renderLogin();
+          });
+        }
+
+        tabs.forEach(t=>{
+          t.addEventListener('click', ()=>{
+            tabs.forEach(x=>x.classList.toggle('active', x===t));
+            mode = t.dataset.mode;
+            renderLogin();
+          });
+        });
+
+        renderLogin();
+      }
+    },
+
+    /* 2. Dashboard */
+    dashboard: {
+      title: 'Dashboard',
+      desc: 'Ringkasan jumlah project &amp; task, task yang sedang dikerjakan, dan task yang mendekati deadline.',
+      html: `
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="demo-stats">
+            <div class="dstat">
+              <div class="dstat-label">Project Aktif</div>
+              <div class="dstat-value" data-count="3"></div>
+              <div class="dstat-sub">1 diarsipkan</div>
+            </div>
+            <div class="dstat">
+              <div class="dstat-label">Total Task</div>
+              <div class="dstat-value" data-count="24"></div>
+              <div class="dstat-sub">di semua project</div>
+            </div>
+            <div class="dstat">
+              <div class="dstat-label">Selesai</div>
+              <div class="dstat-value" data-count="9"></div>
+              <div class="dstat-sub">37% selesai</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="background:var(--cream);border:1.5px solid #1e2a241f;border-radius:12px;padding:16px">
+              <div style="font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.75;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+                <span style="width:8px;height:8px;border-radius:50%;background:var(--moss)"></span>Sedang Dikerjakan
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="padding:9px 12px;background:#fff;border:1.5px solid #1e2a241a;border-radius:8px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <span style="font-weight:700">Desain halaman login</span>
+                  <span style="font-size:.72rem;opacity:.65;font-weight:700">High</span>
+                </div>
+                <div style="padding:9px 12px;background:#fff;border:1.5px solid #1e2a241a;border-radius:8px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <span style="font-weight:700">API daftar project</span>
+                  <span style="font-size:.72rem;opacity:.65;font-weight:700">Medium</span>
+                </div>
+                <div style="padding:9px 12px;background:#fff;border:1.5px solid #1e2a241a;border-radius:8px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <span style="font-weight:700">Form tambah task</span>
+                  <span style="font-size:.72rem;opacity:.65;font-weight:700">Low</span>
+                </div>
+              </div>
+            </div>
+            <div style="background:var(--cream);border:1.5px solid #1e2a241f;border-radius:12px;padding:16px">
+              <div style="font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.75;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+                <span style="width:8px;height:8px;border-radius:50%;background:var(--prio-high)"></span>Mendekati Deadline
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="padding:9px 12px;background:#fff;border:1.5px solid #1e2a241a;border-radius:8px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <span style="font-weight:700">Setup database</span>
+                  <span style="font-size:.72rem;color:var(--prio-high);font-weight:700">Hari ini</span>
+                </div>
+                <div style="padding:9px 12px;background:#fff;border:1.5px solid #1e2a241a;border-radius:8px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <span style="font-weight:700">Uji alur anggota</span>
+                  <span style="font-size:.72rem;color:var(--prio-high);font-weight:700">Besok</span>
+                </div>
+                <div style="padding:9px 12px;background:#fff;border:1.5px solid #1e2a241a;border-radius:8px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <span style="font-weight:700">Halaman pengaturan</span>
+                  <span style="font-size:.72rem;color:var(--prio-med);font-weight:700">3 hari</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+      setup(root){
+        root.querySelectorAll('[data-count]').forEach(el=>{
+          const target = parseInt(el.dataset.count, 10) || 0;
+          if(REDUCED){ el.textContent = target; return; }
+          const dur = 1100, t0 = performance.now();
+          (function step(now){
+            const p = Math.min(1, (now - t0) / dur);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+            if(p < 1) requestAnimationFrame(step);
+          })(t0);
+        });
+      }
+    },
+
+    /* 3. Project Management */
+    projects: {
+      title: 'Project Management',
+      desc: 'Buat project, arsipkan (tidak dihapus permanen), dan kelola anggota dengan role sederhana.',
+      html: `
+        <div class="demo-projects">
+          <form class="proj-form" id="projForm">
+            <input type="text" id="projName" placeholder="Nama project baru..." required>
+            <button type="submit">Buat</button>
+          </form>
+          <div class="proj-list" id="projList"></div>
+          <div class="proj-members-title">Anggota Project</div>
+          <div class="proj-mem-list" id="projMemList"></div>
+        </div>
+      `,
+      setup(root){
+        const list = root.querySelector('#projList');
+        const form = root.querySelector('#projForm');
+        const input = root.querySelector('#projName');
+        const memList = root.querySelector('#projMemList');
+        const COLORS = ['#2f5d46','#c05a3e','#b8926a','#6a9276','#5a8a6f'];
+
+        let projects = [
+          {name:'Website Toko', tasks: 12, color:'#2f5d46', archived:false},
+          {name:'Aplikasi Kasir', tasks: 8, color:'#c05a3e', archived:false},
+          {name:'Portofolio', tasks: 4, color:'#b8926a', archived:true},
+        ];
+
+        const members = [
+          {name:'Dewa', email:'yogam6754@gmail.com', role:'owner'},
+          {name:'Ayu', email:'ayu@tim.id', role:'admin'},
+          {name:'Bima', email:'bima@tim.id', role:'member'},
+        ];
+
+        function render(){
+          list.innerHTML = projects.map((p, i)=>`
+            <div class="proj-row ${p.archived ? 'archived' : ''}" data-i="${i}">
+              <span class="proj-dot" style="background:${p.color}"></span>
+              <div class="proj-info">
+                <div class="proj-name">${p.name}</div>
+                <div class="proj-meta">${p.tasks} task · ${p.archived ? 'diarsipkan' : 'aktif'}</div>
+              </div>
+              <div class="proj-actions">
+                <button class="proj-arch" data-action="arch">${p.archived ? 'Aktifkan' : 'Arsip'}</button>
+                <button class="proj-del" aria-label="Hapus">×</button>
+              </div>
+            </div>
+          `).join('') || '<div class="filter-empty">Belum ada project.</div>';
+          list.querySelectorAll('.proj-row').forEach(row=>{
+            const i = parseInt(row.dataset.i);
+            row.querySelector('[data-action="arch"]').addEventListener('click', ()=>{
+              projects[i].archived = !projects[i].archived;
+              render();
+            });
+            row.querySelector('.proj-del').addEventListener('click', ()=>{
+              projects.splice(i, 1);
+              render();
+            });
+          });
+        }
+
+        memList.innerHTML = members.map(m=>`
+          <div class="proj-mem">
+            <div class="proj-mem-av">${m.name[0].toUpperCase()}</div>
+            <div class="proj-mem-nm">${m.name} <span style="font-size:.76rem;font-weight:400;opacity:.6">— ${m.email}</span></div>
+            <span class="proj-mem-role ${m.role}">${m.role}</span>
+          </div>
+        `).join('');
+
+        form.addEventListener('submit', e=>{
+          e.preventDefault();
+          const name = input.value.trim();
+          if(!name) return;
+          projects.unshift({name, tasks: 0, color: COLORS[Math.floor(Math.random()*COLORS.length)], archived:false});
+          input.value = '';
+          render();
+        });
+
+        render();
+      }
+    },
+
+    /* 4. Task Management */
+    tasks: {
+      title: 'Task Management',
+      desc: 'CRUD task lengkap — judul, deskripsi, status, prioritas, deadline, dan assignee.',
+      html: `
+        <div class="demo-tasks">
+          <form class="task-form" id="taskForm">
+            <input type="text" id="taskTitle" placeholder="Judul task..." required>
+            <textarea id="taskDesc" placeholder="Deskripsi (opsional)"></textarea>
+            <div class="task-form-grid">
+              <select id="taskStatus">
+                <option value="todo">To Do</option>
+                <option value="progress">In Progress</option>
+                <option value="done">Done</option>
+              </select>
+              <select id="taskPrio">
+                <option value="high">High</option>
+                <option value="med" selected>Medium</option>
+                <option value="lo">Low</option>
+              </select>
+            </div>
+            <div class="task-form-grid">
+              <input type="date" id="taskDue">
+              <select id="taskAssignee">
+                <option>Dewa</option>
+                <option>Ayu</option>
+                <option>Bima</option>
+              </select>
+            </div>
+            <button type="submit">+ Tambah Task</button>
+          </form>
+          <div class="task-list" id="taskList"></div>
+        </div>
+      `,
+      setup(root){
+        const form = root.querySelector('#taskForm');
+        const list = root.querySelector('#taskList');
+        const titleI = root.querySelector('#taskTitle');
+        const descI = root.querySelector('#taskDesc');
+        const statusI = root.querySelector('#taskStatus');
+        const prioI = root.querySelector('#taskPrio');
+        const dueI = root.querySelector('#taskDue');
+        const assigneeI = root.querySelector('#taskAssignee');
+
+        const PRIO_LABEL = {high:'High', med:'Medium', lo:'Low'};
+        const STATUS_LABEL = {todo:'To Do', progress:'In Progress', done:'Done'};
+
+        let tasks = [
+          {title:'Desain halaman login', desc:'Wireframe + mockup', status:'todo', prio:'high', due:'2026-01-15', assignee:'Dewa'},
+          {title:'Setup database', desc:'Prisma schema + migrasi', status:'done', prio:'high', due:'2026-01-10', assignee:'Dewa'},
+          {title:'API daftar project', desc:'Endpoint GET /projects', status:'progress', prio:'med', due:'2026-01-18', assignee:'Ayu'},
+          {title:'Form tambah task', desc:'', status:'todo', prio:'lo', due:'2026-01-20', assignee:'Bima'},
+        ];
+
+        function render(){
+          list.innerHTML = tasks.map((t, i)=>`
+            <div class="task-row ${t.prio} ${t.status === 'done' ? 'done' : ''}" data-i="${i}">
+              <div class="task-info">
+                <div class="task-title">${t.title}</div>
+                ${t.desc ? `<div style="font-size:.8rem;opacity:.65">${t.desc}</div>` : ''}
+                <div class="task-meta">
+                  <span class="task-badge ${t.prio}">${PRIO_LABEL[t.prio]}</span>
+                  <span class="task-badge status ${t.status === 'done' ? 'done' : ''}">${STATUS_LABEL[t.status]}</span>
+                  <span>📅 ${t.due}</span>
+                  <span>👤 ${t.assignee}</span>
+                </div>
+              </div>
+              <div class="task-actions">
+                <button class="task-act" data-action="status" aria-label="Ganti status" title="Ganti status">↻</button>
+                <button class="task-act del" aria-label="Hapus" title="Hapus">×</button>
+              </div>
+            </div>
+          `).join('') || '<div class="filter-empty">Belum ada task.</div>';
+          list.querySelectorAll('.task-row').forEach(row=>{
+            const i = parseInt(row.dataset.i);
+            row.querySelector('[data-action="status"]').addEventListener('click', ()=>{
+              const cur = tasks[i].status;
+              const next = {todo:'progress', progress:'done', done:'todo'}[cur];
+              tasks[i].status = next;
+              render();
+            });
+            row.querySelector('.task-del').addEventListener('click', ()=>{
+              tasks.splice(i, 1);
+              render();
+            });
+          });
+        }
+
+        form.addEventListener('submit', e=>{
+          e.preventDefault();
+          const title = titleI.value.trim();
+          if(!title) return;
+          tasks.unshift({
+            title,
+            desc: descI.value.trim(),
+            status: statusI.value,
+            prio: prioI.value,
+            due: dueI.value || '2026-01-20',
+            assignee: assigneeI.value,
+          });
+          titleI.value = ''; descI.value = ''; dueI.value = '';
+          render();
+        });
+
+        render();
+      }
+    },
+
+    /* 5. Kanban Board */
+    kanban: {
+      title: 'Kanban Board',
+      desc: 'Tiga kolom sesuai status. Pindahkan task dengan tombol ← → (drag-and-drop opsional).',
+      html: `<div class="demo-kanban" id="kanbanBoard"></div>`,
+      setup(root){
+        const board = root.querySelector('#kanbanBoard');
+        const COLS = [
+          {id:'todo', label:'To Do'},
+          {id:'progress', label:'In Progress'},
+          {id:'done', label:'Done'},
+        ];
+        const PRIO = {high:'High', med:'Medium', lo:'Low'};
+
+        let tasks = [
+          {id:1, title:'Desain halaman login', status:'todo', prio:'high'},
+          {id:2, title:'Setup database', status:'done', prio:'high'},
+          {id:3, title:'API daftar project', status:'progress', prio:'med'},
+          {id:4, title:'Form tambah task', status:'todo', prio:'lo'},
+          {id:5, title:'Uji alur anggota', status:'progress', prio:'lo'},
+          {id:6, title:'Halaman pengaturan', status:'todo', prio:'med'},
+        ];
+
+        function render(){
+          board.innerHTML = COLS.map(col=>{
+            const list = tasks.filter(t=>t.status === col.id);
+            return `
+              <div class="kcol" data-col="${col.id}">
+                <div class="kcol-head">${col.label} <span>${list.length}</span></div>
+                <div class="klist">
+                  ${list.map(t=>{
+                    const idx = COLS.findIndex(c=>c.id === t.status);
+                    return `
+                      <div class="kcard ${t.prio}" data-id="${t.id}">
+                        <div class="kcard-title">${t.title}</div>
+                        <div class="kcard-foot">
+                          <span class="kcard-prio">${PRIO[t.prio]}</span>
+                          <div class="kcard-btns">
+                            <button class="kcard-btn" data-move="-1" ${idx===0?'disabled':''} aria-label="Ke kiri">←</button>
+                            <button class="kcard-btn" data-move="1" ${idx===COLS.length-1?'disabled':''} aria-label="Ke kanan">→</button>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('') || '<div class="kcard-empty">Kosong</div>'}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          board.querySelectorAll('.kcard').forEach(card=>{
+            const id = parseInt(card.dataset.id);
+            card.querySelectorAll('[data-move]').forEach(btn=>{
+              btn.addEventListener('click', ()=>{
+                const delta = parseInt(btn.dataset.move);
+                const t = tasks.find(x=>x.id === id);
+                const cur = COLS.findIndex(c=>c.id === t.status);
+                t.status = COLS[cur + delta].id;
+                render();
+              });
+            });
+          });
+        }
+
+        render();
+      }
+    },
+
+    /* 6. Search & Filter */
+    filter: {
+      title: 'Search & Filter',
+      desc: 'Cari berdasarkan judul, dan filter berdasarkan status, prioritas, dan assignee.',
+      html: `
+        <div class="demo-filter">
+          <div class="filter-top">
+            <input type="text" class="filter-input" id="filterInput" placeholder="Cari task berdasarkan judul...">
+            <div class="filter-row">
+              <label>Status</label>
+              <div class="filter-chips" data-group="status">
+                <button data-val="all" class="active">Semua</button>
+                <button data-val="todo">To Do</button>
+                <button data-val="progress">In Progress</button>
+                <button data-val="done">Done</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <label>Priority</label>
+              <div class="filter-chips" data-group="prio">
+                <button data-val="all" class="active">Semua</button>
+                <button data-val="high">High</button>
+                <button data-val="med">Medium</button>
+                <button data-val="lo">Low</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <label>Assignee</label>
+              <div class="filter-chips" data-group="assignee">
+                <button data-val="all" class="active">Semua</button>
+                <button data-val="Dewa">Dewa</button>
+                <button data-val="Ayu">Ayu</button>
+                <button data-val="Bima">Bima</button>
+              </div>
+            </div>
+          </div>
+          <div class="filter-count" id="filterCount"></div>
+          <div class="filter-list" id="filterList"></div>
+        </div>
+      `,
+      setup(root){
+        const input = root.querySelector('#filterInput');
+        const list = root.querySelector('#filterList');
+        const count = root.querySelector('#filterCount');
+        const PRIO = {high:'High', med:'Medium', lo:'Low'};
+        const STATUS = {todo:'To Do', progress:'In Progress', done:'Done'};
+
+        const tasks = [
+          {title:'Desain halaman login', status:'todo', prio:'high', assignee:'Dewa'},
+          {title:'Setup database', status:'done', prio:'high', assignee:'Dewa'},
+          {title:'API daftar project', status:'progress', prio:'med', assignee:'Ayu'},
+          {title:'Form tambah task', status:'todo', prio:'lo', assignee:'Bima'},
+          {title:'Halaman pengaturan', status:'progress', prio:'med', assignee:'Ayu'},
+          {title:'Hapus project', status:'done', prio:'lo', assignee:'Bima'},
+          {title:'Uji alur anggota', status:'todo', prio:'high', assignee:'Ayu'},
+        ];
+
+        const filters = {status:'all', prio:'all', assignee:'all'};
+
+        function render(){
+          const q = input.value.trim().toLowerCase();
+          const filtered = tasks.filter(t=>{
+            const okQ = !q || t.title.toLowerCase().includes(q);
+            const okS = filters.status === 'all' || t.status === filters.status;
+            const okP = filters.prio === 'all' || t.prio === filters.prio;
+            const okA = filters.assignee === 'all' || t.assignee === filters.assignee;
+            return okQ && okS && okP && okA;
+          });
+          count.textContent = `${filtered.length} dari ${tasks.length} task cocok`;
+          list.innerHTML = filtered.map(t=>`
+            <div class="filter-task">
+              <span class="filter-prio ${t.prio}"></span>
+              <span class="filter-task-name">${t.title}</span>
+              <small>${STATUS[t.status]}</small>
+              <small>${PRIO[t.prio]}</small>
+              <small>${t.assignee}</small>
+            </div>
+          `).join('') || '<div class="filter-empty">Tidak ada task yang cocok dengan filter.</div>';
+        }
+
+        input.addEventListener('input', render);
+        root.querySelectorAll('.filter-chips').forEach(group=>{
+          const key = group.dataset.group;
+          const btns = group.querySelectorAll('button');
+          btns.forEach(b=>{
+            b.addEventListener('click', ()=>{
+              btns.forEach(x=>x.classList.toggle('active', x===b));
+              filters[key] = b.dataset.val;
+              render();
+            });
+          });
+        });
+
+        render();
+      }
+    },
+
+    /* 7. Backend Security */
+    security: {
+      title: 'Backend Security',
+      desc: 'Simulasikan request ke API. Setiap skenario menunjukkan bagaimana server merespons.',
+      html: `
+        <div class="demo-security">
+          <div class="sec-panel">
+            <label>Skenario request</label>
+            <select id="secScenario">
+              <option value="valid">POST /tasks — data valid (buat task)</option>
+              <option value="invalid">POST /tasks — data invalid (judul kosong)</option>
+              <option value="unauth">GET /projects — tanpa token</option>
+              <option value="forbidden">GET /projects/999 — project milik user lain</option>
+            </select>
+            <button id="secSend">Kirim Request</button>
+          </div>
+          <div class="sec-response" id="secResponse"></div>
+        </div>
+      `,
+      setup(root){
+        const sel = root.querySelector('#secScenario');
+        const btn = root.querySelector('#secSend');
+        const resp = root.querySelector('#secResponse');
+
+        const RESPONSES = {
+          valid: {
+            status: '201 Created',
+            cls: 'ok',
+            body: `{\n  "id": "tsk_9f2a",\n  "title": "Rapat sprint minggu depan",\n  "status": "todo",\n  "priority": "medium",\n  "projectId": "prj_001"\n}`
+          },
+          invalid: {
+            status: '422 Unprocessable Entity',
+            cls: 'err',
+            body: `{\n  "error": "VALIDATION_ERROR",\n  "details": [\n    { "field": "title", "message": "Judul wajib diisi" },\n    { "field": "priority", "message": "Harus salah satu: low, medium, high" }\n  ]\n}`
+          },
+          unauth: {
+            status: '401 Unauthorized',
+            cls: 'err',
+            body: `{\n  "error": "UNAUTHORIZED",\n  "message": "Token tidak ditemukan atau sudah kadaluarsa"\n}`
+          },
+          forbidden: {
+            status: '403 Forbidden',
+            cls: 'err',
+            body: `{\n  "error": "FORBIDDEN",\n  "message": "Anda bukan anggota project ini"\n}`
+          }
+        };
+
+        btn.addEventListener('click', ()=>{
+          const r = RESPONSES[sel.value];
+          resp.classList.remove('show');
+          void resp.offsetWidth;
+          setTimeout(()=>{
+            resp.innerHTML = `
+              <span class="sec-status ${r.cls}">${r.status}</span>
+              <pre>${r.body}</pre>
+            `;
+            resp.classList.add('show');
+          }, 180);
+        });
+      }
+    }
+  };
+
+  function openDemo(key){
+    const demo = DEMOS[key];
+    if(!demo) return;
+    body.innerHTML = `
+      <div class="demo-title">${demo.title}</div>
+      <div class="demo-desc">${demo.desc}</div>
+      ${demo.html}
+    `;
+    if(typeof demo.setup === 'function') demo.setup(body);
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDemo(){
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+
+  closeBtn.addEventListener('click', closeDemo);
+  modal.addEventListener('click', e=>{ if(e.target === modal) closeDemo(); });
+  addEventListener('keydown', e=>{ if(e.key === 'Escape' && modal.classList.contains('show')) closeDemo(); });
+
+  document.querySelectorAll('.feat[data-demo]').forEach(card=>{
+    const key = card.dataset.demo;
+    card.addEventListener('click', ()=>openDemo(key));
+    card.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDemo(key); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

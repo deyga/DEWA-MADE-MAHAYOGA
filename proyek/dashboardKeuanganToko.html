@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard Keuangan Toko  Dewa Made Mahayoga</title>
+<meta name="description" content="Studi kasus Sistem Informasi Keuangan untuk Toko Retail transaksi pemasukan &amp; pengeluaran, dashboard real-time, laporan otomatis, backup harian."/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --paper:#eeeee6; --cream:#f9f9f4; --sand:#e4e6db; --sage:#d5dccf;
+  --ink:#1e2a24; --moss:#2f5d46; --moss-l:#4a7d63;
+  --prio-high:#c05a3e; --prio-med:#b8926a; --prio-low:#6a9276;
+  --pad:max(24px,calc((100vw - 1320px)/2));
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:112.5%;scroll-behavior:smooth;scroll-padding-top:96px}
+body{background:var(--paper);color:var(--ink);font:400 1rem/1.7 "DM Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+h1,h2,h3,.sn{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.02}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a:focus-visible,button:focus-visible,.shot:focus-visible,.feat:focus-visible{outline:2px solid var(--moss);outline-offset:4px;border-radius:8px}
+
+#progress{position:fixed;top:0;left:0;height:4px;width:100%;background:var(--moss);transform:scaleX(0);transform-origin:0 50%;z-index:60;will-change:transform}
+.topbar{position:fixed;inset:0 0 auto;height:78px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 var(--pad);
+  background:rgba(249,249,244,.72);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid #1e2a241a;transition:box-shadow .3s}
+.topbar.scrolled{box-shadow:0 10px 30px rgba(30,42,36,.08)}
+.back,.tb-gh{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:1rem;padding:10px 14px;border-radius:9px;transition:background .2s,transform .2s}
+.back:hover,.tb-gh:hover{background:var(--sage);transform:translateY(-1px)}
+.back svg,.tb-gh svg{width:19px;height:19px}
+.tb-title{font-weight:700;font-size:1.05rem;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.tb-title{display:none}}
+
+section{padding:116px var(--pad);position:relative}
+.inner{max-width:1320px;margin:0 auto}
+.eyebrow{font-weight:700;color:var(--moss);margin-bottom:12px;font-size:1.05rem}
+.stitle{font-size:clamp(2.5rem,6vw,4.6rem);margin-bottom:20px;position:relative}
+.sub{font-size:1.18rem;opacity:.72;max-width:60ch}
+.dark{background:var(--ink);color:var(--paper)}
+.dark .eyebrow{color:var(--sage)}
+.dark .stitle,.dark h3{color:#fff}
+
+#hero{padding-top:152px;padding-bottom:88px;background:var(--cream)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+.ptitle{font-size:clamp(3rem,6.6vw,5.3rem);letter-spacing:-.01em;position:relative}
+.ptitle span{color:var(--moss)}
+.lead{margin-top:22px;font-size:clamp(1.1rem,1.45vw,1.35rem);color:#1e2a24cc;max-width:52ch}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.pill{border:1.5px solid #1e2a2433;padding:5px 15px;font-size:.9rem;font-weight:700;border-radius:999px;background:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:9px;min-height:56px;padding:14px 26px;border:2px solid var(--ink);font-weight:700;font-size:1.02rem;border-radius:11px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn svg{width:20px;height:20px}
+.btn.solid{background:var(--moss);border-color:var(--moss);color:#fff}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 #1e2a2433}
+.link-down{font-weight:700;font-size:1rem;border-bottom:2px solid currentColor;padding-bottom:2px;opacity:.8}
+.link-down:hover{opacity:1}
+.stats{display:flex;gap:52px;margin-top:48px;padding-top:28px;border-top:1.5px solid #1e2a2426}
+.sn{font-size:2.9rem;line-height:1}
+.sl{font-size:.98rem;opacity:.7;font-weight:500}
+.hero-visual{perspective:1200px}
+
+.browser{background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:20px 20px 0 rgba(47,93,70,.22);
+  transform:rotateY(-6deg) rotateX(2deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.browser:hover{transform:rotateY(0) rotateX(0)}
+.b-head{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:2px solid var(--ink);background:#f6f7f1}
+.b-head span{width:11px;height:11px;border-radius:50%}
+.b-head span:nth-child(1){background:#ff5f57}
+.b-head span:nth-child(2){background:#febc2e}
+.b-head span:nth-child(3){background:#28c840}
+.b-url{margin-left:9px;flex:1;height:18px;border-radius:7px;background:#e4e6db}
+.b-body{display:flex;min-height:344px}
+.b-side{width:62px;background:var(--ink);padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.b-logo{width:100%;height:12px;background:var(--sage);border-radius:3px;margin-bottom:10px}
+.b-side i{display:block;height:10px;border-radius:3px;background:#ffffff2e}
+.b-side i.on{background:var(--sage)}
+.b-main{flex:1;padding:20px;display:flex;flex-direction:column;gap:14px;background:#fbfbf7}
+.b-top{display:flex;justify-content:space-between;align-items:center}
+.b-h{width:36%;height:12px;background:var(--ink);border-radius:3px}
+.b-chip{width:68px;height:24px;background:var(--sage);border-radius:7px}
+.b-cards{display:flex;gap:12px}
+.b-card{flex:1;background:#fff;border:1.5px solid #1e2a2420;border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.b-card b{display:block;width:50%;height:10px;background:#1e2a2433;border-radius:3px}
+.b-card span{display:block;width:72%;height:14px;background:var(--moss);border-radius:3px}
+.b-chart{height:168px;display:flex;align-items:flex-end;gap:7px;padding:12px;background:#fff;border:1.5px solid #1e2a2420;border-radius:9px}
+.b-chart i{flex:1;display:block;height:var(--h);background:linear-gradient(180deg,var(--moss-l),var(--moss));border-radius:3px 3px 0 0;transform-origin:bottom;animation:barUp .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}
+@keyframes barUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+.ov-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:start;margin-top:14px}
+.ov-text p{margin-bottom:18px;font-size:1.16rem;color:#eeeee6d9;max-width:58ch}
+.ov-text code{background:#ffffff1a;padding:2px 8px;border-radius:5px;font-size:.95em}
+.note{display:flex;gap:16px;padding:22px;border:1.5px solid #ffffff33;border-radius:13px;margin-bottom:16px;background:#ffffff0a}
+.note:last-child{margin-bottom:0}
+.note h3{font-size:1.12rem;margin-bottom:5px;letter-spacing:.01em}
+.note p{font-size:1rem;color:#eeeee6bf;margin:0}
+.n-ico{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:var(--sage);color:var(--ink)}
+.n-ico svg{width:20px;height:20px}
+
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.feat{position:relative;background:#fff;border:1.5px solid #1e2a241f;border-radius:15px;padding:30px;cursor:pointer;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+.feat:hover{transform:translateY(-6px);box-shadow:12px 12px 0 rgba(47,93,70,.16)}
+.f-ico{width:52px;height:52px;display:grid;place-items:center;border-radius:13px;background:var(--sand);color:var(--moss);margin-bottom:16px}
+.f-ico svg{width:26px;height:26px}
+.feat h3{font-size:1.45rem;margin-bottom:9px}
+.feat p{font-size:1.05rem;color:#1e2a24b3}
+.f-hint{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:.9rem;font-weight:700;color:var(--moss);opacity:.7;transition:opacity .2s,transform .2s}
+.feat:hover .f-hint,.feat:focus-visible .f-hint{opacity:1;transform:translateX(3px)}
+
+#gallery{background:var(--sand)}
+.shot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:40px}
+.shot{background:#fff;border:1.5px solid #1e2a241f;border-radius:15px;padding:18px;cursor:pointer;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+.shot:hover{transform:translateY(-6px);box-shadow:12px 12px 0 rgba(47,93,70,.16)}
+.frame{position:relative;border-radius:11px;overflow:hidden;background:var(--cream);border:1.5px solid #1e2a241a}
+.shot img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.shot.has-shot .mock{display:none}
+.shot figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 8px 6px;font-size:1rem}
+.shot figcaption strong{font-weight:700}
+.shot figcaption span{font-size:.88rem;opacity:.6}
+
+.mock{position:relative;width:100%;aspect-ratio:16/10;background:#fff;overflow:hidden;display:flex}
+.mock-dash .m-side{width:18%;background:var(--ink);padding:8%;display:flex;flex-direction:column;gap:8px}
+.mock-dash .m-side i{display:block;height:10px;background:#ffffff33;border-radius:2px}
+.mock-dash .m-side i.on{background:var(--sage)}
+.mock-dash .m-main{flex:1;padding:4%;display:flex;flex-direction:column;gap:12px}
+.mock-dash .m-cards{display:flex;gap:8px}
+.mock-dash .m-cards b{flex:1;height:40px;background:var(--sand);border-radius:6px;display:block}
+.mock-dash .m-cards b:nth-child(2){background:var(--sage)}
+.mock-dash .m-bars{flex:1;min-height:60px;display:flex;align-items:flex-end;gap:5px;background:#f6f7f1;border-radius:8px;padding:8px}
+.mock-dash .m-bars i{flex:1;height:var(--h);background:var(--moss);border-radius:3px 3px 0 0;display:block}
+.mock-chart{display:block;padding:16px;background:#fff;position:relative}
+.mock-chart svg{width:100%;height:100%;display:block}
+.m-legend{position:absolute;right:16px;top:16px;display:flex;gap:6px}
+.m-legend i{width:18px;height:7px;border-radius:3px;background:var(--moss);display:block}
+.m-legend i+i{background:#9bb3a4}
+.mock-table{flex-direction:column;padding:16px;gap:9px;background:#fff}
+.m-head,.m-row{display:flex;gap:10px;align-items:center}
+.m-head{padding-bottom:9px;border-bottom:2px solid #1e2a241a}
+.m-head i{height:10px;flex:1;background:#1e2a2433;border-radius:3px;display:block}
+.m-row i{height:14px;flex:1;background:var(--sand);border-radius:3px;display:block}
+.m-row i:first-child{flex:1.4}
+.m-row i:last-child{flex:.7;background:var(--sage)}
+.mock-mobile{align-items:center;justify-content:center;background:var(--sand)}
+.m-phone{width:32%;height:82%;background:#fff;border:2px solid #3a4a40;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.m-ph-top{height:8px;width:40%;background:#1e2a2433;border-radius:3px;align-self:center}
+.m-ph-card{height:34%;background:var(--sage);border-radius:8px}
+.m-ph-bars{flex:1;display:flex;align-items:flex-end;gap:4px;min-height:40px}
+.m-ph-bars i{flex:1;height:var(--h);background:var(--moss);border-radius:2px;display:block}
+
+.stack-grid{display:flex;flex-wrap:wrap;gap:16px;margin-top:36px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:10px;width:126px;padding:20px 10px;background:#fff;border:1.5px solid #1e2a241f;border-radius:15px;
+  transition:transform .28s cubic-bezier(.2,.9,.25,1.5),box-shadow .28s,border-color .25s}
+.tile:hover,.tile:focus-visible{transform:translateY(-7px);box-shadow:8px 8px 0 rgba(47,93,70,.18);border-color:var(--moss)}
+.tile img,.tile svg{width:48px;height:48px;object-fit:contain}
+.tile span{font-size:.86rem;font-weight:700}
+.stack-note{margin-top:22px;font-size:1rem;opacity:.65}
+
+#process{background:var(--cream)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:44px}
+.step{position:relative;padding-top:42px}
+.step::before{content:"";position:absolute;top:15px;left:0;right:0;height:2px;background:#1e2a241f}
+.step:last-child::before{right:50%}
+.step .num{position:absolute;top:0;left:0;width:32px;height:32px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.88rem}
+.step h3{font-size:1.3rem;margin-bottom:9px}
+.step p{font-size:1.02rem;color:#1e2a24b3}
+
+.learn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:40px}
+.learn{border:1.5px solid #ffffff2e;border-radius:15px;padding:30px;background:#ffffff08;transition:transform .28s,background .28s}
+.learn:hover{transform:translateY(-5px);background:#ffffff12}
+.learn h3{font-size:1.36rem;margin-bottom:9px}
+.learn p{font-size:1.04rem;color:#eeeee6c4}
+
+.cta{background:var(--cream);text-align:center;padding-block:130px}
+.cta h2{font-size:clamp(2.4rem,5.6vw,4.4rem);position:relative}
+.cta p{margin:20px auto 34px;max-width:46ch;opacity:.72;font-size:1.12rem}
+.cta .actions{justify-content:center}
+footer{background:var(--ink);color:var(--paper);padding:36px var(--pad);font-size:1rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{opacity:.7;font-weight:700}
+footer a:hover{opacity:1;text-decoration:underline}
+
+[data-r]{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.2,1)}
+[data-r].on{opacity:1;transform:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nw{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;transform-origin:50% 85%;transition:transform .28s cubic-bezier(.34,1.56,.64,1);will-change:transform}
+.ch.up{transform:scale(1.45)}.ch.near{transform:scale(1.18)}
+.ptitle,.stitle,.cta h2{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+
+.lb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:28px;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .32s ease,visibility 0s linear .32s}
+.lb.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease,visibility 0s linear 0s}
+.lb::before{content:"";position:absolute;inset:0;background:rgba(30,42,36,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.lb-card{position:relative;max-width:min(88vw,880px);background:#fff;border:2px solid var(--ink);box-shadow:22px 22px 0 rgba(47,93,70,.32);padding:18px;
+  transform:scale(.86) translateY(18px);opacity:0;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .32s ease}
+.lb.show .lb-card{transform:none;opacity:1}
+.lb-media{display:grid;place-items:center}
+.lb-media img{max-width:100%;max-height:70vh;width:auto;height:auto;object-fit:contain}
+.lb-media .mock{width:min(86vw,900px);border:0}
+.lb-media.swap>*{animation:lbswap .3s ease both}
+@keyframes lbswap{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.lb.is-logo .lb-card{max-width:min(70vw,380px);padding:26px}
+.lb.is-logo .lb-media img,.lb.is-logo .lb-media svg{width:min(54vw,220px);height:min(54vw,220px);max-height:none}
+.lb-cap{margin-top:12px;font-weight:700;text-align:center;font-size:1.05rem}
+.lb-cap small{display:block;font-weight:400;opacity:.65;font-size:.88rem}
+.lb.is-logo.show{pointer-events:none}
+
+.demo-modal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:28px;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .32s ease,visibility 0s linear .32s}
+.demo-modal.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease,visibility 0s linear 0s}
+.demo-modal::before{content:"";position:absolute;inset:0;background:rgba(30,42,36,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.demo-panel{position:relative;width:100%;max-width:min(92vw,820px);max-height:88vh;overflow:auto;background:#fff;border:2px solid var(--ink);
+  border-radius:18px;box-shadow:22px 22px 0 rgba(47,93,70,.3);padding:32px;
+  transform:scale(.9) translateY(16px);opacity:0;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .32s ease}
+.demo-modal.show .demo-panel{transform:none;opacity:1}
+.demo-close{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;background:var(--sand);border:1.5px solid #1e2a2433;
+  font-size:1.6rem;line-height:1;display:grid;place-items:center;transition:background .2s,transform .2s;z-index:2}
+.demo-close:hover{background:var(--moss);color:#fff;transform:rotate(90deg)}
+.demo-title{font:400 2rem/1.1 Anton,sans-serif;text-transform:uppercase;margin-bottom:8px;padding-right:52px}
+.demo-desc{font-size:1.04rem;color:#1e2a24b3;margin-bottom:26px}
+
+.demo-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dstat{padding:22px;border:1.5px solid #1e2a241f;border-radius:13px;background:var(--cream)}
+.dstat:nth-child(2){background:var(--sage)}
+.dstat-label{font-size:.86rem;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.dstat-value{font:400 2.15rem/1 Anton,sans-serif;letter-spacing:-.01em}
+.dstat-sub{font-size:.84rem;font-weight:700;color:var(--moss);margin-top:8px}
+
+/* AUTH */
+.demo-auth{display:flex;flex-direction:column;gap:16px}
+.auth-tabs{display:flex;gap:8px}
+.auth-tabs button{padding:9px 18px;border:1.5px solid #1e2a2433;border-radius:999px;font-size:.95rem;font-weight:700;transition:background .2s,border-color .2s,color .2s}
+.auth-tabs button.active{background:var(--moss);border-color:var(--moss);color:#fff}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.auth-field{display:flex;flex-direction:column;gap:6px}
+.auth-field label{font-size:.86rem;font-weight:700;opacity:.7}
+.auth-field input{padding:12px 14px;border:1.5px solid #1e2a2433;border-radius:9px;font:inherit;font-size:1rem;background:#fff;color:var(--ink);transition:border-color .2s}
+.auth-field input:focus{outline:none;border-color:var(--moss)}
+.auth-btn{padding:13px 20px;border:2px solid var(--moss);border-radius:10px;background:var(--moss);color:#fff;font-weight:700;font-size:1rem;transition:transform .2s,box-shadow .2s}
+.auth-btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1e2a2433}
+.auth-dash{background:var(--cream);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.auth-dash-head{display:flex;align-items:center;gap:12px}
+.auth-av{width:44px;height:44px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.05rem}
+.auth-dash-name{font-weight:700;font-size:1.05rem}
+.auth-dash-mail{font-size:.86rem;opacity:.65}
+.auth-logout{align-self:flex-start;padding:9px 16px;border:1.5px solid var(--ink);border-radius:9px;font-weight:700;font-size:.9rem;transition:background .2s,color .2s}
+.auth-logout:hover{background:var(--ink);color:#fff}
+.role-perms{list-style:none;display:flex;flex-direction:column;gap:6px;padding:0;margin:0}
+.role-perms li{padding:10px 14px;background:#fff;border:1.5px solid #1e2a241a;border-radius:9px;font-size:.92rem;display:flex;align-items:center;gap:10px}
+.role-perms li::before{content:"✓";width:22px;height:22px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-size:.75rem;flex:none;font-weight:700}
+
+/* TX FORM */
+.demo-tx{display:flex;flex-direction:column;gap:14px}
+.tx-form{display:flex;flex-direction:column;gap:12px;padding:18px;background:var(--cream);border:1.5px solid #1e2a241f;border-radius:13px}
+.tx-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tx-form-row input,.tx-form-row select{padding:11px 14px;border:1.5px solid #1e2a2433;border-radius:9px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink)}
+.tx-form-row input:focus,.tx-form-row select:focus{outline:none;border-color:var(--moss)}
+.tx-upload{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px dashed var(--moss);border-radius:9px;font-size:.92rem;font-weight:700;color:var(--moss);cursor:pointer;transition:background .2s}
+.tx-upload:hover{background:var(--sage)}
+.tx-upload svg{width:18px;height:18px}
+.tx-submit{padding:11px 20px;border:2px solid var(--moss);border-radius:9px;background:var(--moss);color:#fff;font-weight:700;font-size:.95rem;transition:transform .2s,box-shadow .2s}
+.tx-submit:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1e2a2433}
+.tx-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}
+.tx-row{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--cream);border:1.5px solid #1e2a241a;border-radius:10px}
+.tx-info{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tx-cat{font-weight:700;font-size:.92rem}
+.tx-note{font-size:.78rem;opacity:.65}
+.tx-amt{font-weight:700;font-size:.95rem;color:var(--moss);white-space:nowrap}
+.tx-del{width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid #1e2a2433;font-size:1.1rem;line-height:1;display:grid;place-items:center;transition:background .2s,color .2s;flex:none}
+.tx-del:hover{background:var(--prio-high);color:#fff;border-color:var(--prio-high)}
+.tx-total{padding:14px 18px;background:var(--ink);color:#fff;border-radius:11px;font-size:.95rem;display:flex;justify-content:space-between;align-items:center}
+.tx-total strong{font-size:1.1rem}
+
+/* DASH CHART */
+.dash-chart-tabs{display:flex;gap:8px;margin-top:6px}
+.dash-chart-tabs button{padding:9px 18px;border:1.5px solid #1e2a2433;border-radius:999px;font-size:.9rem;font-weight:700;transition:background .2s,border-color .2s,color .2s}
+.dash-chart-tabs button.active{background:var(--moss);border-color:var(--moss);color:#fff}
+.dash-chart-view{background:var(--cream);border:1.5px solid #1e2a241f;border-radius:13px;padding:18px;min-height:240px;display:flex;align-items:center;justify-content:center}
+.dash-bars{display:flex;align-items:flex-end;gap:10px;height:200px;width:100%;padding:14px 6px 30px;position:relative}
+.dbar{flex:1;height:var(--h);background:linear-gradient(180deg,var(--moss-l),var(--moss));border-radius:5px 5px 0 0;transition:height .5s cubic-bezier(.2,.8,.2,1);position:relative;min-height:4px}
+.dbar::after{content:attr(data-label);position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:.7rem;font-weight:700;opacity:.6;white-space:nowrap}
+.dash-line{width:100%;height:220px}
+.dash-pie{display:flex;gap:20px;align-items:center;flex-wrap:wrap;width:100%;justify-content:center}
+.pie-wrap{position:relative;width:180px;height:180px;flex:none}
+.pie-wrap svg{width:100%;height:100%;display:block}
+.pie-seg{transition:stroke-width .25s;cursor:pointer}
+.pie-seg.active{stroke-width:19}
+.pie-legend{flex:1;min-width:200px;display:flex;flex-direction:column;gap:6px}
+.pie-leg{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;font-size:.88rem;font-weight:700;transition:background .2s}
+.pie-leg:hover,.pie-leg.active{background:#fff}
+.pie-dot{width:12px;height:12px;border-radius:3px;flex:none}
+.pie-leg strong{margin-left:auto;color:var(--moss)}
+
+/* REPORT */
+.demo-report{display:flex;flex-direction:column;gap:14px}
+.report-periods{display:flex;gap:8px;flex-wrap:wrap}
+.report-periods button{padding:9px 18px;border:1.5px solid #1e2a2433;border-radius:999px;font-size:.9rem;font-weight:700;transition:background .2s,border-color .2s,color .2s}
+.report-periods button.active{background:var(--moss);border-color:var(--moss);color:#fff}
+.report-table-wrap{overflow-x:auto;border:1.5px solid #1e2a241f;border-radius:12px;background:#fff}
+.report-table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:420px}
+.report-table th,.report-table td{padding:11px 14px;text-align:right;white-space:nowrap}
+.report-table th:first-child,.report-table td:first-child{text-align:left}
+.report-table thead{background:var(--cream);border-bottom:1.5px solid #1e2a241a}
+.report-table th{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.report-table tbody tr{border-bottom:1px solid #1e2a2410}
+.report-table tbody tr:last-child{border-bottom:0}
+.report-table .pos{color:var(--moss);font-weight:700}
+.report-table .neg{color:var(--prio-high);font-weight:700}
+.report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rs{padding:14px;border:1.5px solid #1e2a241f;border-radius:11px;background:var(--cream)}
+.rs:nth-child(2){background:var(--sage)}
+.rs-label{font-size:.78rem;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.rs-val{font:400 1.4rem/1 Anton,sans-serif}
+.report-exports{display:flex;gap:10px;flex-wrap:wrap}
+.report-exports button{padding:11px 20px;border:2px solid var(--ink);border-radius:10px;font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:8px;transition:transform .2s,box-shadow .2s}
+.report-exports button:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1e2a2433}
+.report-exports button svg{width:18px;height:18px}
+.report-exports button[data-export="pdf"]{background:#fff;color:var(--prio-high);border-color:var(--prio-high)}
+.report-exports button[data-export="xlsx"]{background:var(--moss);color:#fff;border-color:var(--moss)}
+
+/* BACKUP */
+.demo-backup{display:flex;flex-direction:column;gap:16px}
+.backup-status{padding:20px;background:var(--cream);border:1.5px solid #1e2a241f;border-radius:13px;display:flex;flex-direction:column;gap:12px}
+.backup-status-head{display:flex;align-items:center;gap:14px}
+.backup-icon{width:46px;height:46px;border-radius:12px;background:var(--moss);color:#fff;display:grid;place-items:center;flex:none}
+.backup-icon svg{width:24px;height:24px}
+.backup-title{font-weight:700;font-size:1.02rem}
+.backup-sub{font-size:.85rem;opacity:.65;margin-top:2px}
+.backup-badge{margin-left:auto;padding:5px 14px;background:var(--moss);color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.04em}
+.backup-next{font-size:.9rem;opacity:.7}
+.backup-btn{padding:12px 20px;border:2px solid var(--moss);border-radius:10px;background:var(--moss);color:#fff;font-weight:700;font-size:.95rem;transition:transform .2s,box-shadow .2s}
+.backup-btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1e2a2433}
+.backup-toast{font-size:.9rem;font-weight:700;color:var(--moss);min-height:1.4em}
+.backup-log{padding:18px;background:var(--cream);border:1.5px solid #1e2a241f;border-radius:13px}
+.backup-log-title{font-weight:700;font-size:.92rem;margin-bottom:12px;opacity:.75}
+.backup-log-list{display:flex;flex-direction:column;gap:6px}
+.blog-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1.5px solid #1e2a241a;border-radius:9px;font-size:.88rem}
+.blog-time{font-weight:700;opacity:.65;font-size:.8rem;min-width:72px}
+.blog-text{flex:1}
+.blog-tag{padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--sand);color:var(--ink)}
+.blog-tag.create{background:var(--moss);color:#fff}
+.blog-tag.delete{background:var(--prio-high);color:#fff}
+
+@media(max-width:980px){
+  .hero-grid,.ov-grid{grid-template-columns:1fr}
+  .feat-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .step:nth-child(2)::before{right:50%}
+  .browser{transform:none}
+  .hero-visual{max-width:720px}
+}
+@media(max-width:680px){
+  .feat-grid,.shot-grid,.learn-grid,.steps{grid-template-columns:1fr}
+  .step::before{display:none}
+  .step{padding-top:0;padding-left:42px}
+  .step .num{top:0;left:0}
+  .stats{gap:28px}
+  section{padding-block:84px}
+  .demo-modal{padding:16px}
+  .demo-panel{padding:24px;max-height:92vh}
+  .demo-stats,.report-summary{grid-template-columns:1fr}
+  .tx-form-row{grid-template-columns:1fr}
+  .pie-wrap{width:150px;height:150px}
+  .dash-bars{height:170px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  [data-r]{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<header class="topbar">
+  <a class="back" href="/index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+    Portofolio
+  </a>
+  <div class="tb-title">Dashboard Keuangan Toko</div>
+  <a class="tb-gh" href="https://github.com/deyga/project-sistem-keuangan-toko" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+    GitHub
+  </a>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="inner hero-grid">
+    <div>
+      <div class="eyebrow" data-r>Proyek Web · Laravel · 2025</div>
+      <h1 class="ptitle" data-r="1">Dashboard <span>Keuangan</span> Toko</h1>
+      <p class="lead" data-r="2">Sistem informasi keuangan untuk toko retail  mencatat transaksi pemasukan dan pengeluaran, menyajikan dashboard real-time dengan grafik, membuat laporan keuangan otomatis, dan menjaga data dengan backup harian.</p>
+      <div class="pills" data-r="2">
+        <span class="pill">Laravel</span>
+        <span class="pill">PHP</span>
+        <span class="pill">MySQL</span>
+        <span class="pill">Chart.js</span>
+        <span class="pill">Tailwind CSS</span>
+      </div>
+      <div class="actions" data-r="3">
+        <a class="btn solid" href="https://github.com/deyga/project-sistem-keuangan-toko" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          Lihat Kode
+        </a>
+        <a class="btn" href="https://www.linkedin.com/in/dewa-made-mahayoga-028080321/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.400 20.500h-3.600v-5.600c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900v5.700H9.400V9h3.400v1.600c.5-.9 1.600-1.800 3.400-1.800 3.600 0 4.300 2.400 4.300 5.500zM5.300 7.400a2.100 2.100 0 1 1 0-4.100 2.100 2.100 0 0 1 0 4.100zM7.100 20.500H3.600V9h3.500z"/></svg>
+          LinkedIn
+        </a>
+        <a class="link-down" href="#features">Lihat fitur ↓</a>
+      </div>
+      <div class="stats" data-r="4">
+        <div><div class="sn" data-count="6">0</div><div class="sl">Modul utama</div></div>
+        <div><div class="sn" data-count="9">0</div><div class="sl">Teknologi</div></div>
+        <div><div class="sn" data-count="100" data-suffix="%">0</div><div class="sl">Responsif</div></div>
+      </div>
+    </div>
+
+    <div class="hero-visual" data-r="2">
+      <div class="browser" role="img" aria-label="Pratinjau antarmuka dashboard">
+        <div class="b-head"><span></span><span></span><span></span><div class="b-url"></div></div>
+        <div class="b-body">
+          <aside class="b-side">
+            <div class="b-logo"></div>
+            <i class="on"></i><i></i><i></i><i></i><i></i>
+          </aside>
+          <div class="b-main">
+            <div class="b-top"><div class="b-h"></div><div class="b-chip"></div></div>
+            <div class="b-cards">
+              <div class="b-card"><b></b><span></span></div>
+              <div class="b-card"><b></b><span></span></div>
+              <div class="b-card"><b></b><span></span></div>
+            </div>
+            <div class="b-chart">
+              <i style="--h:34%;--i:0"></i><i style="--h:48%;--i:1"></i><i style="--h:40%;--i:2"></i>
+              <i style="--h:62%;--i:3"></i><i style="--h:52%;--i:4"></i><i style="--h:74%;--i:5"></i>
+              <i style="--h:60%;--i:6"></i><i style="--h:86%;--i:7"></i><i style="--h:70%;--i:8"></i>
+              <i style="--h:94%;--i:9"></i><i style="--h:78%;--i:10"></i><i style="--h:58%;--i:11"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview" class="dark">
+  <div class="inner">
+    <div class="eyebrow" data-r>Gambaran</div>
+    <h2 class="stitle" data-r="1">Sistem informasi keuangan untuk toko retail</h2>
+    <div class="ov-grid">
+      <div class="ov-text" data-r="2">
+        <p>Toko retail dengan pencatatan manual sering punya data penjualan yang menumpuk di buku kas. Angkanya tersedia, tetapi lambat diolah dan sulit dibaca menjadi keputusan.</p>
+        <p>Sistem ini memindahkan pencatatan ke satu layar: transaksi pemasukan dan pengeluaran, dashboard real-time dengan visualisasi, laporan keuangan otomatis, dan backup harian.</p>
+        <p>Dibangun dengan <code>Laravel</code> di server dan <code>Chart.js</code> di klien. Antarmuka responsif dengan <code>Tailwind CSS</code>, database <code>MySQL</code>, akses berbasis peran (Admin &amp; Kasir), dan laporan bisa diekspor ke PDF/Excel.</p>
+      </div>
+      <div data-r="3">
+        <div class="note">
+          <div class="n-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div>
+            <h3>Masalah</h3>
+            <p>Rekap penjualan dikerjakan manual di buku kas: memakan waktu, rawan salah hitung, dan tidak ada backup saat buku hilang.</p>
+          </div>
+        </div>
+        <div class="note">
+          <div class="n-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div>
+          <div>
+            <h3>Pendekatan</h3>
+            <p>Model data relasional (users, transaksi pemasukan, transaksi pengeluaran, kategori), REST API untuk aksi CRUD, autentikasi token, dan agregasi untuk laporan per periode.</p>
+          </div>
+        </div>
+        <div class="note">
+          <div class="n-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div>
+            <h3>Hasil</h3>
+            <p>Enam modul utama selesai: transaksi pemasukan, transaksi pengeluaran, dashboard visual, laporan keuangan, manajemen user, dan backup otomatis harian.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="inner">
+    <div class="eyebrow" data-r>Fitur</div>
+    <h2 class="stitle" data-r="1">Modul yang tersedia</h2>
+    <p class="sub" data-r="2">Enam modul inti sesuai lingkup project klik untuk lihat fitur.</p>
+    <div class="feat-grid">
+      <article class="feat" data-r="2" role="button" tabindex="0" data-demo="auth">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+        <h3>Autentikasi &amp; Peran</h3>
+        <p>Login dengan username/password. Dua peran: Admin (pemilik) akses penuh, Kasir hanya input transaksi pemasukan.</p>
+        <span class="f-hint">LIHAT FITUR</span>
+      </article>
+      <article class="feat" data-r="3" role="button" tabindex="0" data-demo="income">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><polyline points="8 12 12 16 16 12"/></svg></div>
+        <h3>Transaksi Pemasukan</h3>
+        <p>Catat penjualan tunai/kredit dengan tanggal, kategori, jumlah, keterangan — bisa diedit, dihapus, dan difilter per periode.</p>
+        <span class="f-hint">LIHAT FITUR</span>
+      </article>
+      <article class="feat" data-r="4" role="button" tabindex="0" data-demo="expense">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><polyline points="8 12 12 8 16 12"/></svg></div>
+        <h3>Transaksi Pengeluaran</h3>
+        <p>Input pengeluaran operasional (stok, gaji, utilitas, sewa) dengan kategori dan unggah bukti struk/nota.</p>
+        <span class="f-hint">LIHAT FITUR</span>
+      </article>
+      <article class="feat" data-r="2" role="button" tabindex="0" data-demo="dashboard">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-6 3 3 5-7"/></svg></div>
+        <h3>Dashboard &amp; Visualisasi</h3>
+        <p>Ringkasan pemasukan, pengeluaran, dan saldo hari ini — dengan grafik bar/line dan pie chart per kategori.</p>
+        <span class="f-hint">LIHAT FITUR</span>
+      </article>
+      <article class="feat" data-r="3" role="button" tabindex="0" data-demo="report">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></div>
+        <h3>Laporan Keuangan</h3>
+        <p>Laporan harian/mingguan/bulanan, laba-rugi, arus kas per kategori — bisa diekspor ke PDF dan Excel.</p>
+        <span class="f-hint">LIHAT FITUR</span>
+      </article>
+      <article class="feat" data-r="4" role="button" tabindex="0" data-demo="backup">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Backup &amp; Keamanan</h3>
+        <p>Backup otomatis harian, unduh backup manual, dan log aktivitas (create/update/delete) untuk audit.</p>
+        <span class="f-hint">LIHAT FITUR</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="inner">
+    <div class="eyebrow" data-r>Tampilan</div>
+    <h2 class="stitle" data-r="1">Cuplikan antarmuka</h2>
+    <p class="sub" data-r="2">Klik salah satu gambar untuk memperbesar.</p>
+
+    <div class="shot-grid">
+      <figure class="shot" tabindex="0" role="button" aria-label="Perbesar gambar halaman dashboard"
+        data-title="Dashboard &amp; Ringkasan" data-sub="Pemasukan, pengeluaran, saldo" data-r="2">
+        <div class="frame">
+          <img src="/assetProyek/dashboardRingkasanToko.png" alt="Halaman dashboard keuangan toko" loading="lazy"
+            onload="this.closest('.shot').classList.add('has-shot')" onerror="this.remove()">
+          <div class="mock mock-dash">
+            <div class="m-side"><i class="on"></i><i></i><i></i><i></i></div>
+            <div class="m-main">
+              <div class="m-cards"><b></b><b></b><b></b></div>
+              <div class="m-bars">
+                <i style="--h:42%"></i><i style="--h:58%"></i><i style="--h:36%"></i><i style="--h:72%"></i>
+                <i style="--h:50%"></i><i style="--h:84%"></i><i style="--h:64%"></i><i style="--h:92%"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>Dashboard &amp; Ringkasan</strong><span>Hari ini</span></figcaption>
+      </figure>
+
+      <figure class="shot" tabindex="0" role="button" aria-label="Perbesar gambar grafik pemasukan dan pengeluaran"
+        data-title="Grafik Pemasukan vs Pengeluaran" data-sub="Chart.js per periode" data-r="3">
+        <div class="frame">
+          <img src="/assetProyek/grafikPemasukanPengeluaran.png" alt="Grafik pemasukan vs pengeluaran" loading="lazy"
+            onload="this.closest('.shot').classList.add('has-shot')" onerror="this.remove()">
+          <div class="mock mock-chart">
+            <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true">
+              <g stroke="#1e2a2414" stroke-width="1">
+                <line x1="0" y1="40" x2="320" y2="40"/>
+                <line x1="0" y1="80" x2="320" y2="80"/>
+                <line x1="0" y1="120" x2="320" y2="120"/>
+                <line x1="0" y1="160" x2="320" y2="160"/>
+              </g>
+              <polyline fill="none" stroke="#2f5d46" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+                points="10,150 50,130 90,140 130,100 170,110 210,72 250,84 290,44 310,54"/>
+              <polyline fill="none" stroke="#c05a3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 8"
+                points="10,170 50,160 90,150 130,140 170,130 210,118 250,110 290,96 310,90"/>
+            </svg>
+            <div class="m-legend"><i></i><i></i></div>
+          </div>
+        </div>
+        <figcaption><strong>Grafik Pemasukan vs Pengeluaran</strong><span>Chart.js</span></figcaption>
+      </figure>
+
+      <figure class="shot" tabindex="0" role="button" aria-label="Perbesar gambar daftar transaksi"
+        data-title="Transaksi Pemasukan &amp; Pengeluaran" data-sub="Tabel &amp; filter" data-r="2">
+        <div class="frame">
+          <img src="/assetProyek/transaksi.png" alt="Tabel daftar transaksi" loading="lazy"
+            onload="this.closest('.shot').classList.add('has-shot')" onerror="this.remove()">
+          <div class="mock mock-table">
+            <div class="m-head"><i></i><i></i><i></i><i></i></div>
+            <div class="m-row"><i></i><i></i><i></i><i></i></div>
+            <div class="m-row"><i></i><i></i><i></i><i></i></div>
+            <div class="m-row"><i></i><i></i><i></i><i></i></div>
+            <div class="m-row"><i></i><i></i><i></i><i></i></div>
+            <div class="m-row"><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <figcaption><strong>Transaksi</strong><span>Pemasukan &amp; pengeluaran</span></figcaption>
+      </figure>
+
+      <figure class="shot" tabindex="0" role="button" aria-label="Perbesar gambar tampilan mobile"
+        data-title="Tampilan Mobile" data-sub="Responsif" data-r="3">
+        <div class="frame">
+          <img src="/assetProyek/mobileLogin.png" alt="Tampilan dashboard di layar kecil" loading="lazy"
+            onload="this.closest('.shot').classList.add('has-shot')" onerror="this.remove()">
+          <div class="mock mock-mobile">
+            <div class="m-phone">
+              <div class="m-ph-top"></div>
+              <div class="m-ph-card"></div>
+              <div class="m-ph-bars">
+                <i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:50%"></i>
+                <i style="--h:78%"></i><i style="--h:58%"></i><i style="--h:88%"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>Tampilan Mobile</strong><span>Responsif</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="stack">
+  <div class="inner">
+    <div class="eyebrow" data-r>Teknologi</div>
+    <h2 class="stitle" data-r="1">Yang dipakai</h2>
+    <p class="sub" data-r="2">Arahkan kursor atau klik logo untuk melihat lebih besar.</p>
+    <div class="stack-grid" data-r="2">
+      <button class="tile" data-name="Laravel" aria-label="Laravel"><img src="https://cdn.simpleicons.org/laravel" alt="Laravel" loading="lazy" onerror="this.parentElement.remove()"><span>Laravel</span></button>
+      <button class="tile" data-name="PHP" aria-label="PHP"><img src="https://cdn.simpleicons.org/php" alt="PHP" loading="lazy" onerror="this.parentElement.remove()"><span>PHP</span></button>
+      <button class="tile" data-name="MySQL" aria-label="MySQL"><img src="https://cdn.simpleicons.org/mysql" alt="MySQL" loading="lazy" onerror="this.parentElement.remove()"><span>MySQL</span></button>
+      <button class="tile" data-name="Chart.js" aria-label="Chart.js"><img src="https://cdn.simpleicons.org/chartdotjs" alt="Chart.js" loading="lazy" onerror="this.parentElement.remove()"><span>Chart.js</span></button>
+      <button class="tile" data-name="Tailwind CSS" aria-label="Tailwind CSS"><img src="https://cdn.simpleicons.org/tailwindcss" alt="Tailwind CSS" loading="lazy" onerror="this.parentElement.remove()"><span>Tailwind</span></button>
+      
+      
+      <button class="tile" data-name="Git" aria-label="Git"><img src="https://cdn.simpleicons.org/git" alt="Git" loading="lazy" onerror="this.parentElement.remove()"><span>Git</span></button>
+    </div>
+    <p class="stack-note" data-r="3">Server Laravel + MySQL, antarmuka Blade + Tailwind + Chart.js, kontrol versi Git.</p>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="inner">
+    <div class="eyebrow" data-r>Proses</div>
+    <h2 class="stitle" data-r="1">Metode waterfall</h2>
+    <p class="sub" data-r="2">Empat fase pengembangan sesuai metodologi proposal.</p>
+    <div class="steps">
+      <div class="step" data-r="2">
+        <span class="num">1</span>
+        <h3>Analisis Kebutuhan</h3>
+        <p>Observasi &amp; wawancara pemilik toko dan kasir. Menyusun dokumen kebutuhan fungsional dan non fungsional.</p>
+      </div>
+      <div class="step" data-r="3">
+        <span class="num">2</span>
+        <h3>Perancangan Sistem</h3>
+        <p>Use Case, ERD, flowchart, dan wireframe UI  direview bersama team sebelum masuk development.</p>
+      </div>
+      <div class="step" data-r="4">
+        <span class="num">3</span>
+        <h3>Implementasi</h3>
+        <p>Development per modul: autentikasi, transaksi pemasukan, transaksi pengeluaran, dashboard, laporan, backup.</p>
+      </div>
+      <div class="step" data-r="4">
+        <span class="num">4</span>
+        <h3>Testing &amp; Deployment</h3>
+        <p>Unit &amp; integration test, UAT bersama team</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEARNINGS -->
+<section id="learnings" class="dark">
+  <div class="inner">
+    <div class="eyebrow" data-r>Catatan</div>
+    <h2 class="stitle" data-r="1">Yang saya pelajari</h2>
+    <div class="learn-grid">
+      <article class="learn" data-r="2">
+        <h3>Role-based access</h3>
+        <p>Membedakan izin antara Admin dan Kasir  Admin bisa kelola user dan lihat laporan, Kasir hanya input pemasukan.</p>
+      </article>
+      <article class="learn" data-r="3">
+        <h3>Query agregasi per periode</h3>
+        <p>Query <code>GROUP BY</code> dan rentang tanggal yang tetap cepat saat data transaksi bertambah, dipakai ulang di semua laporan.</p>
+      </article>
+      <article class="learn" data-r="4">
+        <h3>Export PDF &amp; Excel</h3>
+        <p>Menyusun template laporan yang konsisten antara tampilan di layar dan hasil ekspor  nama kolom, format angka, tanggal.</p>
+      </article>
+      <article class="learn" data-r="4">
+        <h3>Backup yang bisa diandalkan</h3>
+        <p>Backup harian otomatis plus log aktivitas, supaya data tetap aman dan perubahan bisa ditelusuri.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="cta">
+  <div class="inner">
+    <h2 data-r>Punya toko retail yang butuh sistem keuangan?</h2>
+    <p data-r="1">Lihat proyek lain atau hubungi saya untuk diskusi.</p>
+    <div class="actions" data-r="2">
+      <a class="btn solid" href="/index.html">Kembali ke Portofolio</a>
+      <a class="btn" href="mailto:yogam6754@gmail.com">Hubungi Saya</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>© 2026 Dewa Made Mahayoga</p>
+  <p><a href="/index.html">Portofolio</a> · <a href="https://github.com/deyga" target="_blank" rel="noopener">GitHub</a></p>
+</footer>
+
+<div class="lb" id="lb" aria-hidden="true">
+  <div class="lb-card">
+    <div class="lb-media" id="lb-media"></div>
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+</div>
+
+<div class="demo-modal" id="demoModal" aria-hidden="true">
+  <div class="demo-panel" role="dialog" aria-modal="true">
+    <button class="demo-close" id="demoClose" aria-label="Tutup">&times;</button>
+    <div id="demoBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progress = document.getElementById('progress');
+  const topbar = document.querySelector('.topbar');
+  let ticking = false;
+  function onScroll(){
+    if(ticking) return;
+    requestAnimationFrame(()=>{
+      const y = window.scrollY;
+      topbar.classList.toggle('scrolled', y > 10);
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const p = h > 0 ? Math.min(y / h, 1) : 0;
+      progress.style.transform = 'scaleX(' + p + ')';
+      ticking = false;
+    });
+    ticking = true;
+  }
+  addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  const revealEls = document.querySelectorAll('[data-r]');
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ en.target.classList.add('on'); io.unobserve(en.target); }
+    });
+  }, {threshold:.08, rootMargin:'0px 0px -50px 0px'});
+  revealEls.forEach(el=>io.observe(el));
+
+  let animId = null;
+  function cancelAnim(){
+    if(animId){ cancelAnimationFrame(animId); animId = null; document.documentElement.style.scrollBehavior = ''; }
+  }
+  addEventListener('wheel', cancelAnim, {passive:true});
+  addEventListener('touchstart', cancelAnim, {passive:true});
+  function ease(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function smoothTo(y){
+    if(reduced){ window.scrollTo(0, y); return; }
+    cancelAnim();
+    const startY = window.scrollY;
+    const dist = y - startY;
+    if(Math.abs(dist) < 2){ window.scrollTo(0, y); return; }
+    const dur = Math.min(1100, Math.max(450, Math.abs(dist) * .55));
+    const t0 = performance.now();
+    const root = document.documentElement;
+    root.style.scrollBehavior = 'auto';
+    function step(now){
+      const p = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, startY + dist * ease(p));
+      if(p < 1){ animId = requestAnimationFrame(step); }
+      else { animId = null; root.style.scrollBehavior = ''; }
+    }
+    animId = requestAnimationFrame(step);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click', e=>{
+      const href = a.getAttribute('href');
+      if(!href || href === '#') return;
+      const target = document.querySelector(href);
+      if(!target) return;
+      e.preventDefault();
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 84);
+      smoothTo(top);
+    });
+  });
+
+  function runCounter(el){
+    if(reduced){ el.textContent = (el.dataset.count || '') + (el.dataset.suffix || ''); return; }
+    const target = parseInt(el.dataset.count, 10) || 0;
+    const suffix = el.dataset.suffix || '';
+    const dur = 1200;
+    const t0 = performance.now();
+    function step(now){
+      const p = Math.min(1, (now - t0) / dur);
+      const val = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      el.textContent = val + suffix;
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  const counters = document.querySelectorAll('[data-count]');
+  const cIO = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ runCounter(en.target); cIO.unobserve(en.target); }
+    });
+  }, {threshold:.5});
+  counters.forEach(c=>cIO.observe(c));
+
+  function letters(root){
+    const text = [...root.childNodes].map(n=>n.nodeName === 'BR' ? ' ' : n.textContent).join('').replace(/\s+/g,' ').trim();
+    const walk = node => [...node.childNodes].forEach(n=>{
+      if(n.nodeType === 3){
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(tok=>{
+          if(!tok) return;
+          if(/^\s+$/.test(tok)){ frag.append(' '); return; }
+          const w = document.createElement('span');
+          w.className = 'nw'; w.setAttribute('aria-hidden','true');
+          [...tok].forEach(c=>{
+            const s = document.createElement('span');
+            s.className = 'ch'; s.textContent = c; w.append(s);
+          });
+          frag.append(w);
+        });
+        n.replaceWith(frag);
+      } else if(n.nodeType === 1 && n.tagName !== 'BR'){ walk(n); }
+    });
+    walk(root);
+    const sr = document.createElement('span');
+    sr.className = 'sr'; sr.textContent = text; root.prepend(sr);
+    return [...root.querySelectorAll('.ch')];
+  }
+  function grow(root){
+    const chs = letters(root); let cur = -2, timer;
+    const set = i=>{
+      if(i === cur) return;
+      cur = i;
+      chs.forEach((c,k)=>{
+        c.className = 'ch' + (k === i ? ' up' : (i >= 0 && Math.abs(k - i) === 1 ? ' near' : ''));
+      });
+    };
+    const at = (x,y)=>{
+      const c = document.elementFromPoint(x,y)?.closest('.ch');
+      return c && root.contains(c) ? chs.indexOf(c) : -1;
+    };
+    root.addEventListener('pointermove', e=>{
+      if(e.pointerType === 'mouse') set(at(e.clientX, e.clientY));
+    });
+    root.addEventListener('pointerleave', e=>{
+      if(e.pointerType === 'mouse') set(-1);
+    });
+    const touch = e=>{
+      clearTimeout(timer);
+      const p = e.touches[0];
+      if(p) set(at(p.clientX, p.clientY));
+    };
+    const release = ()=>{
+      clearTimeout(timer);
+      timer = setTimeout(()=>set(-1), 350);
+    };
+    root.addEventListener('touchstart', touch, {passive:true});
+    root.addEventListener('touchmove', touch, {passive:true});
+    root.addEventListener('touchend', release);
+    root.addEventListener('touchcancel', release);
+  }
+  document.querySelectorAll('.ptitle,.stitle,.cta h2').forEach(grow);
+
+  const lb = document.getElementById('lb');
+  const lbMedia = document.getElementById('lb-media');
+  const lbCap = document.getElementById('lb-cap');
+  let hideT = null, key = '';
+  function showLB(media, title, sub, isLogo, k){
+    clearTimeout(hideT);
+    const kk = k || title || '';
+    if(lb.classList.contains('show') && key === kk) return;
+    key = kk;
+    lbMedia.replaceChildren();
+    if(media) lbMedia.append(media);
+    lbCap.replaceChildren();
+    const t = document.createElement('div'); t.textContent = title || ''; lbCap.append(t);
+    if(sub){ const s = document.createElement('small'); s.textContent = sub; lbCap.append(s); }
+    lb.classList.toggle('is-logo', !!isLogo);
+    lb.classList.add('show'); lb.setAttribute('aria-hidden','false');
+    lbMedia.classList.remove('swap');
+    void lbMedia.offsetWidth;
+    lbMedia.classList.add('swap');
+  }
+  function hideLB(delay = 0){
+    clearTimeout(hideT);
+    hideT = setTimeout(()=>{
+      lb.classList.remove('show'); lb.setAttribute('aria-hidden','true'); key = '';
+    }, delay);
+  }
+  function openShot(shot){
+    const title = shot.dataset.title || '';
+    const sub = shot.dataset.sub || '';
+    const img = shot.querySelector('img');
+    let media = null;
+    if(img && shot.classList.contains('has-shot')){
+      const i = new Image(); i.src = img.currentSrc || img.src; i.alt = title; media = i;
+    } else {
+      const mock = shot.querySelector('.mock');
+      if(mock) media = mock.cloneNode(true);
+    }
+    if(media) showLB(media, title, sub, false, title + sub);
+  }
+  document.querySelectorAll('.shot').forEach(shot=>{
+    shot.addEventListener('click', ()=>openShot(shot));
+    shot.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openShot(shot); }
+    });
+  });
+  document.querySelectorAll('.tile').forEach(btn=>{
+    const media = btn.querySelector('img,svg');
+    const title = btn.dataset.name || '';
+    if(!media) return;
+    const reveal = ()=>showLB(media.cloneNode(true), title, '', true, title);
+    btn.addEventListener('pointerenter', e=>{ if(e.pointerType === 'mouse') reveal(); });
+    btn.addEventListener('pointerleave', e=>{ if(e.pointerType === 'mouse') hideLB(120); });
+    btn.addEventListener('focus', reveal);
+    btn.addEventListener('blur', ()=>hideLB(120));
+  });
+  lb.addEventListener('click', e=>{ if(e.target === lb) hideLB(0); });
+  addEventListener('keydown', e=>{ if(e.key === 'Escape' && lb.classList.contains('show')) hideLB(0); });
+  addEventListener('scroll', ()=>{
+    if(lb.classList.contains('show') && !lb.classList.contains('is-logo')) return;
+    if(lb.classList.contains('show')) hideLB(0);
+  }, {passive:true});
+})();
+</script>
+
+<script>
+/* ── DEMO INTERAKTIF: 6 MODUL SESUAI PROPOSAL ── */
+(()=>{
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const modal = document.getElementById('demoModal');
+  const body = document.getElementById('demoBody');
+  const closeBtn = document.getElementById('demoClose');
+  if(!modal || !body || !closeBtn) return;
+
+  const fmtIDR = n => 'Rp ' + n.toLocaleString('id-ID');
+  const todayStr = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  })();
+
+  const DEMOS = {
+
+    /* 1. Autentikasi & Peran */
+    auth: {
+      title: 'Autentikasi & Peran',
+      desc: 'Login dengan peran berbeda. Admin (pemilik) punya akses penuh, Kasir hanya input transaksi pemasukan.',
+      html: `
+        <div class="demo-auth">
+          <div class="auth-tabs">
+            <button data-role="admin" class="active">Admin</button>
+            <button data-role="kasir">Kasir</button>
+          </div>
+          <div id="authView"></div>
+        </div>
+      `,
+      setup(root){
+        const tabs = root.querySelectorAll('[data-role]');
+        const view = root.querySelector('#authView');
+        let role = 'admin';
+        let logged = false;
+
+        function renderForm(){
+          const isAdmin = role === 'admin';
+          view.innerHTML = `
+            <form class="auth-form" id="authForm">
+              <div class="auth-field">
+                <label>Username — ${isAdmin ? 'Admin (Pemilik)' : 'Kasir'}</label>
+                <input type="text" id="authUser" value="${isAdmin ? 'pemilik' : 'kasir1'}" required>
+              </div>
+              <div class="auth-field">
+                <label>Password</label>
+                <input type="password" id="authPass" value="123456" required>
+              </div>
+              <button type="submit" class="auth-btn">Masuk sebagai ${isAdmin ? 'Admin' : 'Kasir'}</button>
+            </form>
+          `;
+          view.querySelector('#authForm').addEventListener('submit', e=>{
+            e.preventDefault();
+            logged = true;
+            renderHome();
+          });
+        }
+
+        function renderHome(){
+          const isAdmin = role === 'admin';
+          const perms = isAdmin
+            ? ['Lihat & kelola semua transaksi', 'Kelola user & peran', 'Lihat & export laporan', 'Unduh backup data']
+            : ['Input transaksi pemasukan', 'Lihat dashboard (terbatas)', 'Tidak bisa akses laporan & user'];
+          view.innerHTML = `
+            <div class="auth-dash">
+              <div class="auth-dash-head">
+                <div class="auth-av">${isAdmin ? 'A' : 'K'}</div>
+                <div>
+                  <div class="auth-dash-name">${isAdmin ? 'Pemilik Toko' : 'Kasir'}</div>
+                  <div class="auth-dash-mail">${isAdmin ? 'Akses penuh' : 'Akses terbatas'}</div>
+                </div>
+              </div>
+              <ul class="role-perms">
+                ${perms.map(p=>`<li>${p}</li>`).join('')}
+              </ul>
+              <button class="auth-logout" id="authLogout">Keluar</button>
+            </div>
+          `;
+          view.querySelector('#authLogout').addEventListener('click', ()=>{
+            logged = false;
+            renderForm();
+          });
+        }
+
+        tabs.forEach(t=>{
+          t.addEventListener('click', ()=>{
+            tabs.forEach(x=>x.classList.toggle('active', x===t));
+            role = t.dataset.role;
+            if(logged) renderHome(); else renderForm();
+          });
+        });
+
+        renderForm();
+      }
+    },
+
+    /* 2. Transaksi Pemasukan */
+    income: {
+      title: 'Transaksi Pemasukan',
+      desc: 'Catat penjualan harian, edit, hapus, dan lihat total pemasukan.',
+      html: `
+        <div class="demo-tx">
+          <form class="tx-form" id="incForm">
+            <div class="tx-form-row">
+              <input type="date" id="incDate" value="${todayStr}" required>
+              <select id="incCat">
+                <option>Penjualan Tunai</option>
+                <option>Penjualan Kredit</option>
+                <option>Pendapatan Lain</option>
+              </select>
+            </div>
+            <div class="tx-form-row">
+              <input type="number" id="incAmt" placeholder="Jumlah (Rp)" min="1000" step="500" required>
+              <input type="text" id="incNote" placeholder="Keterangan (opsional)">
+            </div>
+            <button type="submit" class="tx-submit">+ Tambah Pemasukan</button>
+          </form>
+          <div class="tx-list" id="incList"></div>
+          <div class="tx-total"><span>Total Pemasukan</span><strong id="incTotal">Rp 0</strong></div>
+        </div>
+      `,
+      setup(root){
+        const form = root.querySelector('#incForm');
+        const dateI = root.querySelector('#incDate');
+        const catI = root.querySelector('#incCat');
+        const amtI = root.querySelector('#incAmt');
+        const noteI = root.querySelector('#incNote');
+        const list = root.querySelector('#incList');
+        const total = root.querySelector('#incTotal');
+
+        let items = [
+          {cat:'Penjualan Tunai', note:'Penjualan pagi', amt:1250000, date:todayStr},
+          {cat:'Penjualan Tunai', note:'Penjualan siang', amt:980000, date:todayStr},
+          {cat:'Penjualan Kredit', note:'Bon pelanggan', amt:620000, date:todayStr},
+        ];
+
+        function render(){
+          list.innerHTML = items.map((it, i)=>`
+            <div class="tx-row" data-i="${i}">
+              <div class="tx-info">
+                <div class="tx-cat">${it.cat}</div>
+                <div class="tx-note">${it.date}${it.note ? ' · ' + it.note : ''}</div>
+              </div>
+              <div class="tx-amt">+ ${fmtIDR(it.amt)}</div>
+              <button class="tx-del" aria-label="Hapus">×</button>
+            </div>
+          `).join('') || '<div class="filter-empty">Belum ada transaksi pemasukan.</div>';
+          const sum = items.reduce((a,b)=>a+b.amt, 0);
+          total.textContent = fmtIDR(sum);
+          list.querySelectorAll('.tx-del').forEach(btn=>{
+            btn.addEventListener('click', ()=>{
+              items.splice(parseInt(btn.closest('.tx-row').dataset.i), 1);
+              render();
+            });
+          });
+        }
+
+        form.addEventListener('submit', e=>{
+          e.preventDefault();
+          items.unshift({
+            cat:catI.value,
+            note:noteI.value.trim(),
+            amt:parseInt(amtI.value, 10) || 0,
+            date:dateI.value || todayStr
+          });
+          amtI.value = ''; noteI.value = '';
+          render();
+        });
+
+        render();
+      }
+    },
+
+    /* 3. Transaksi Pengeluaran */
+    expense: {
+      title: 'Transaksi Pengeluaran',
+      desc: 'Catat pengeluaran operasional dengan kategori, unggah bukti struk, dan lihat total pengeluaran.',
+      html: `
+        <div class="demo-tx">
+          <form class="tx-form" id="expForm">
+            <div class="tx-form-row">
+              <input type="date" id="expDate" value="${todayStr}" required>
+              <select id="expCat">
+                <option>Pembelian Stok</option>
+                <option>Gaji Karyawan</option>
+                <option>Utilitas (Listrik/Air)</option>
+                <option>Sewa Toko</option>
+                <option>Transportasi</option>
+                <option>Lain-lain</option>
+              </select>
+            </div>
+            <div class="tx-form-row">
+              <input type="number" id="expAmt" placeholder="Jumlah (Rp)" min="1000" step="500" required>
+              <input type="text" id="expNote" placeholder="Keterangan (opsional)">
+            </div>
+            <label class="tx-upload">
+              <input type="file" accept="image/*" id="expFile" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span id="expFileLabel">Unggah bukti (struk/nota)</span>
+            </label>
+            <button type="submit" class="tx-submit">+ Tambah Pengeluaran</button>
+          </form>
+          <div class="tx-list" id="expList"></div>
+          <div class="tx-total"><span>Total Pengeluaran</span><strong id="expTotal">Rp 0</strong></div>
+        </div>
+      `,
+      setup(root){
+        const form = root.querySelector('#expForm');
+        const dateI = root.querySelector('#expDate');
+        const catI = root.querySelector('#expCat');
+        const amtI = root.querySelector('#expAmt');
+        const noteI = root.querySelector('#expNote');
+        const fileI = root.querySelector('#expFile');
+        const fileLbl = root.querySelector('#expFileLabel');
+        const list = root.querySelector('#expList');
+        const total = root.querySelector('#expTotal');
+
+        let items = [
+          {cat:'Pembelian Stok', note:'Stok mingguan', amt:780000, date:todayStr, proof:'struk-01.jpg'},
+          {cat:'Utilitas (Listrik/Air)', note:'Listrik', amt:340000, date:todayStr, proof:''},
+          {cat:'Gaji Karyawan', note:'Karyawan harian', amt:300000, date:todayStr, proof:''},
+        ];
+
+        function render(){
+          list.innerHTML = items.map((it, i)=>`
+            <div class="tx-row" data-i="${i}">
+              <div class="tx-info">
+                <div class="tx-cat">${it.cat}${it.proof ? ' 📎' : ''}</div>
+                <div class="tx-note">${it.date}${it.note ? ' · ' + it.note : ''}</div>
+              </div>
+              <div class="tx-amt" style="color:var(--prio-high)">- ${fmtIDR(it.amt)}</div>
+              <button class="tx-del" aria-label="Hapus">×</button>
+            </div>
+          `).join('') || '<div class="filter-empty">Belum ada transaksi pengeluaran.</div>';
+          const sum = items.reduce((a,b)=>a+b.amt, 0);
+          total.textContent = fmtIDR(sum);
+          list.querySelectorAll('.tx-del').forEach(btn=>{
+            btn.addEventListener('click', ()=>{
+              items.splice(parseInt(btn.closest('.tx-row').dataset.i), 1);
+              render();
+            });
+          });
+        }
+
+        fileI.addEventListener('change', ()=>{
+          fileLbl.textContent = fileI.files[0] ? '📎 ' + fileI.files[0].name : 'Unggah bukti (struk/nota)';
+        });
+
+        form.addEventListener('submit', e=>{
+          e.preventDefault();
+          items.unshift({
+            cat:catI.value,
+            note:noteI.value.trim(),
+            amt:parseInt(amtI.value, 10) || 0,
+            date:dateI.value || todayStr,
+            proof:fileI.files[0] ? fileI.files[0].name : ''
+          });
+          amtI.value = ''; noteI.value = '';
+          fileI.value = ''; fileLbl.textContent = 'Unggah bukti (struk/nota)';
+          render();
+        });
+
+        render();
+      }
+    },
+
+    /* 4. Dashboard & Visualisasi */
+    dashboard: {
+      title: 'Dashboard & Visualisasi',
+      desc: 'Ringkasan hari ini dengan tiga angka utama, plus grafik batang, garis, dan pie chart kategori.',
+      html: `
+        <div class="demo-dash" style="display:flex;flex-direction:column;gap:16px">
+          <div class="demo-stats">
+            <div class="dstat">
+              <div class="dstat-label">Pemasukan Hari Ini</div>
+              <div class="dstat-value" data-count="2850000" data-prefix="Rp "></div>
+              <div class="dstat-sub">↑ 8% vs kemarin</div>
+            </div>
+            <div class="dstat">
+              <div class="dstat-label">Pengeluaran Hari Ini</div>
+              <div class="dstat-value" data-count="1420000" data-prefix="Rp "></div>
+              <div class="dstat-sub">Stok 62%</div>
+            </div>
+            <div class="dstat">
+              <div class="dstat-label">Saldo Hari Ini</div>
+              <div class="dstat-value" data-count="1430000" data-prefix="Rp "></div>
+              <div class="dstat-sub">Laba bersih</div>
+            </div>
+          </div>
+          <div class="dash-chart-tabs">
+            <button data-chart="bar" class="active">Bar</button>
+            <button data-chart="line">Line</button>
+            <button data-chart="pie">Pie Kategori</button>
+          </div>
+          <div class="dash-chart-view" id="dashChartView"></div>
+        </div>
+      `,
+      setup(root){
+        root.querySelectorAll('.dstat-value').forEach(el=>{
+          const target = parseFloat(el.dataset.count);
+          const prefix = el.dataset.prefix || '';
+          if(REDUCED){ el.textContent = prefix + target.toLocaleString('id-ID'); return; }
+          const dur = 1100, t0 = performance.now();
+          (function step(now){
+            const p = Math.min(1, (now - t0) / dur);
+            el.textContent = prefix + Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('id-ID');
+            if(p < 1) requestAnimationFrame(step);
+          })(t0);
+        });
+
+        const view = root.querySelector('#dashChartView');
+        const tabs = root.querySelectorAll('[data-chart]');
+
+        function renderBar(){
+          const data = [
+            {label:'Sen', pct:42}, {label:'Sel', pct:58}, {label:'Rab', pct:50},
+            {label:'Kam', pct:72}, {label:'Jum', pct:65}, {label:'Sab', pct:88}, {label:'Min', pct:60}
+          ];
+          view.innerHTML = '<div class="dash-bars">' +
+            data.map(d=>`<div class="dbar" style="--h:${d.pct}%" data-label="${d.label}"></div>`).join('') +
+            '</div>';
+        }
+
+        function renderLine(){
+          view.innerHTML = `
+            <svg class="dash-line" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+              <g stroke="#1e2a2414" stroke-width="1">
+                <line x1="0" y1="40" x2="400" y2="40"/>
+                <line x1="0" y1="90" x2="400" y2="90"/>
+                <line x1="0" y1="140" x2="400" y2="140"/>
+                <line x1="0" y1="190" x2="400" y2="190"/>
+              </g>
+              <polyline fill="none" stroke="#2f5d46" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+                points="20,150 80,120 140,130 200,90 260,80 320,50 380,70"/>
+              <polyline fill="none" stroke="#c05a3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 8"
+                points="20,180 80,170 140,165 200,155 260,140 320,145 380,130"/>
+              <g fill="#2f5d46">
+                <circle cx="20" cy="150" r="5"/><circle cx="80" cy="120" r="5"/>
+                <circle cx="140" cy="130" r="5"/><circle cx="200" cy="90" r="5"/>
+                <circle cx="260" cy="80" r="5"/><circle cx="320" cy="50" r="5"/>
+                <circle cx="380" cy="70" r="5"/>
+              </g>
+            </svg>
+          `;
+        }
+
+        function renderPie(){
+          const data = [
+            {label:'Pembelian Stok', pct:42, color:'#2f5d46'},
+            {label:'Gaji Karyawan', pct:24, color:'#c05a3e'},
+            {label:'Utilitas', pct:16, color:'#b8926a'},
+            {label:'Sewa Toko', pct:12, color:'#6a9276'},
+            {label:'Lain-lain', pct:6, color:'#c4d1c3'}
+          ];
+          const r = 38, C = 2 * Math.PI * r;
+          let offset = 0;
+          const segs = data.map(d=>{
+            const len = (d.pct/100) * C;
+            const s = {d, len, offset};
+            offset += len;
+            return s;
+          });
+          view.innerHTML = `
+            <div class="dash-pie">
+              <div class="pie-wrap">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <g transform="rotate(-90 50 50)">
+                    ${segs.map((s,i)=>`<circle class="pie-seg" cx="50" cy="50" r="${r}" fill="none" stroke="${s.d.color}" stroke-width="13" stroke-dasharray="${s.len} ${C - s.len}" stroke-dashoffset="${-s.offset}" data-seg="${i}"/>`).join('')}
+                  </g>
+                </svg>
+              </div>
+              <div class="pie-legend">
+                ${data.map((d,i)=>`<button class="pie-leg" data-seg="${i}"><span class="pie-dot" style="background:${d.color}"></span>${d.label}<strong>${d.pct}%</strong></button>`).join('')}
+              </div>
+            </div>
+          `;
+          const segsEls = view.querySelectorAll('.pie-seg');
+          const legs = view.querySelectorAll('.pie-leg');
+          const hi = i =>{
+            segsEls.forEach((el,k)=>el.classList.toggle('active', k===i));
+            legs.forEach((el,k)=>el.classList.toggle('active', k===i));
+          };
+          segsEls.forEach(el=>{
+            el.addEventListener('mouseenter', ()=>hi(parseInt(el.dataset.seg)));
+            el.addEventListener('mouseleave', ()=>hi(-1));
+          });
+          legs.forEach(el=>{
+            el.addEventListener('mouseenter', ()=>hi(parseInt(el.dataset.seg)));
+            el.addEventListener('mouseleave', ()=>hi(-1));
+          });
+        }
+
+        const render = {bar:renderBar, line:renderLine, pie:renderPie};
+        tabs.forEach(t=>{
+          t.addEventListener('click', ()=>{
+            tabs.forEach(x=>x.classList.toggle('active', x===t));
+            render[t.dataset.chart]();
+          });
+        });
+        renderBar();
+      }
+    },
+
+    /* 5. Laporan Keuangan */
+    report: {
+      title: 'Laporan Keuangan',
+      desc: 'Laporan harian, mingguan, atau bulanan — bisa diekspor ke PDF dan Excel.',
+      html: `
+        <div class="demo-report">
+          <div class="report-periods">
+            <button data-period="day" class="active">Harian</button>
+            <button data-period="week">Mingguan</button>
+            <button data-period="month">Bulanan</button>
+          </div>
+          <div class="report-table-wrap">
+            <table class="report-table" id="reportTable"></table>
+          </div>
+          <div class="report-summary" id="reportSummary"></div>
+          <div class="report-exports">
+            <button data-export="pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Unduh PDF
+            </button>
+            <button data-export="xlsx">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+              Unduh Excel
+            </button>
+          </div>
+          <div class="backup-toast" id="reportToast"></div>
+        </div>
+      `,
+      setup(root){
+        const periods = root.querySelectorAll('[data-period]');
+        const table = root.querySelector('#reportTable');
+        const summary = root.querySelector('#reportSummary');
+        const toast = root.querySelector('#reportToast');
+        const exports = root.querySelectorAll('[data-export]');
+
+        const DATA = {
+          day: {
+            label: 'Hari Ini — ' + todayStr,
+            rows: [
+              {t:'Pagi',  in:1250000, out:0},
+              {t:'Siang', in:980000,  out:780000},
+              {t:'Sore',  in:620000,  out:340000},
+              {t:'Malam', in:0,       out:300000}
+            ]
+          },
+          week: {
+            label: 'Minggu Ini',
+            rows: [
+              {t:'Senin',  in:1850000, out:1120000},
+              {t:'Selasa', in:2100000, out:980000},
+              {t:'Rabu',   in:1920000, out:1340000},
+              {t:'Kamis',  in:2450000, out:1180000},
+              {t:'Jumat',  in:2680000, out:1520000},
+              {t:'Sabtu',  in:3120000, out:1650000},
+              {t:'Minggu', in:2400000, out:980000}
+            ]
+          },
+          month: {
+            label: 'Bulan Ini',
+            rows: [
+              {t:'Minggu 1', in:12400000, out:6800000},
+              {t:'Minggu 2', in:13200000, out:7200000},
+              {t:'Minggu 3', in:14800000, out:8100000},
+              {t:'Minggu 4', in:15900000, out:8900000}
+            ]
+          }
+        };
+
+        function render(period){
+          const d = DATA[period];
+          const totalIn = d.rows.reduce((a,b)=>a+b.in, 0);
+          const totalOut = d.rows.reduce((a,b)=>a+b.out, 0);
+          const saldo = totalIn - totalOut;
+
+          table.innerHTML = `
+            <thead>
+              <tr><th>Periode</th><th>Pemasukan</th><th>Pengeluaran</th><th>Saldo</th></tr>
+            </thead>
+            <tbody>
+              ${d.rows.map(r=>`
+                <tr>
+                  <td>${r.t}</td>
+                  <td class="pos">${fmtIDR(r.in)}</td>
+                  <td class="neg">${fmtIDR(r.out)}</td>
+                  <td>${fmtIDR(r.in - r.out)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          `;
+
+          summary.innerHTML = `
+            <div class="rs"><div class="rs-label">Total Pemasukan</div><div class="rs-val">${fmtIDR(totalIn)}</div></div>
+            <div class="rs"><div class="rs-label">Total Pengeluaran</div><div class="rs-val">${fmtIDR(totalOut)}</div></div>
+            <div class="rs"><div class="rs-label">Laba Bersih</div><div class="rs-val">${fmtIDR(saldo)}</div></div>
+          `;
+        }
+
+        periods.forEach(p=>{
+          p.addEventListener('click', ()=>{
+            periods.forEach(x=>x.classList.toggle('active', x===p));
+            render(p.dataset.period);
+            toast.textContent = '';
+          });
+        });
+
+        exports.forEach(btn=>{
+          btn.addEventListener('click', ()=>{
+            const type = btn.dataset.export === 'pdf' ? 'PDF' : 'Excel';
+            const period = root.querySelector('[data-period].active').textContent;
+            toast.textContent = `✓ Laporan ${period} sedang diekspor ke ${type}...`;
+            clearTimeout(btn._t);
+            btn._t = setTimeout(()=>{ toast.textContent = `✓ Laporan ${period} berhasil diunduh (${type})`; }, 1200);
+          });
+        });
+
+        render('day');
+      }
+    },
+
+    /* 6. Backup & Keamanan */
+    backup: {
+      title: 'Backup & Keamanan',
+      desc: 'Backup otomatis harian, unduh manual, dan log aktivitas user untuk audit.',
+      html: `
+        <div class="demo-backup">
+          <div class="backup-status">
+            <div class="backup-status-head">
+              <div class="backup-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              </div>
+              <div>
+                <div class="backup-title">Backup Otomatis Aktif</div>
+                <div class="backup-sub">Terakhir: Hari ini, 03:00 WITA</div>
+              </div>
+              <span class="backup-badge">OK</span>
+            </div>
+            <div class="backup-next">Backup berikutnya: besok 03:00 WITA</div>
+            <button class="backup-btn" id="backupBtn">Unduh Backup Sekarang</button>
+            <div class="backup-toast" id="backupToast"></div>
+          </div>
+          <div class="backup-log">
+            <div class="backup-log-title">Log Aktivitas Terbaru</div>
+            <div class="backup-log-list" id="backupLog"></div>
+          </div>
+        </div>
+      `,
+      setup(root){
+        const btn = root.querySelector('#backupBtn');
+        const toast = root.querySelector('#backupToast');
+        const log = root.querySelector('#backupLog');
+
+        const logs = [
+          {time:'10:45', text:'Kasir input transaksi pemasukan', tag:'create'},
+          {time:'10:32', text:'Pemilik update pengeluaran (Listrik)', tag:''},
+          {time:'09:15', text:'Pemilik tambah kategori baru', tag:'create'},
+          {time:'08:20', text:'Pemilik hapus transaksi duplikat', tag:'delete'},
+          {time:'03:00', text:'Backup otomatis berjalan', tag:''}
+        ];
+
+        log.innerHTML = logs.map(l=>`
+          <div class="blog-item">
+            <span class="blog-time">${l.time}</span>
+            <span class="blog-text">${l.text}</span>
+            <span class="blog-tag ${l.tag}">${l.tag ? l.tag.toUpperCase() : 'INFO'}</span>
+          </div>
+        `).join('');
+
+        btn.addEventListener('click', ()=>{
+          toast.textContent = '⏳ Menyiapkan backup...';
+          clearTimeout(btn._t);
+          btn._t = setTimeout(()=>{
+            toast.textContent = '✓ Backup berhasil diunduh (backup-2025-10-20.sql)';
+          }, 900);
+        });
+      }
+    }
+  };
+
+  function openDemo(key){
+    const demo = DEMOS[key];
+    if(!demo) return;
+    body.innerHTML = `
+      <div class="demo-title">${demo.title}</div>
+      <div class="demo-desc">${demo.desc}</div>
+      ${demo.html}
+    `;
+    if(typeof demo.setup === 'function') demo.setup(body);
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDemo(){
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+
+  closeBtn.addEventListener('click', closeDemo);
+  modal.addEventListener('click', e=>{ if(e.target === modal) closeDemo(); });
+  addEventListener('keydown', e=>{ if(e.key === 'Escape' && modal.classList.contains('show')) closeDemo(); });
+
+  document.querySelectorAll('.feat[data-demo]').forEach(card=>{
+    const key = card.dataset.demo;
+    card.addEventListener('click', ()=>openDemo(key));
+    card.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDemo(key); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
