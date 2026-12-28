@@ -297,6 +297,11 @@ footer a:hover{opacity:1;text-decoration:underline}
 .task-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .task-form button[type="submit"]{padding:11px 20px;border:2px solid var(--moss);border-radius:9px;background:var(--moss);color:#fff;font-weight:700;font-size:.95rem;transition:transform .2s,box-shadow .2s;align-self:flex-start}
 .task-form button[type="submit"]:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1e2a2433}
+/* FIX 1: CSS untuk tombol Edit/Batal pada form Task Management */
+.task-form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;align-self:flex-start}
+.task-form-actions > button[type="submit"]{align-self:center}
+.task-form button[type="button"].task-cancel{padding:11px 20px;border:1.5px solid #1e2a2433;border-radius:9px;background:#fff;color:var(--ink);font-weight:700;font-size:.95rem;transition:background .2s,transform .2s}
+.task-form button[type="button"].task-cancel:hover{background:var(--sand);transform:translateY(-1px)}
 .task-list{display:flex;flex-direction:column;gap:9px;max-height:260px;overflow:auto}
 .task-row{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--cream);border:1.5px solid #1e2a241a;border-left:4px solid var(--moss);border-radius:10px}
 .task-row.hi{border-left-color:var(--prio-high)}
@@ -424,11 +429,8 @@ footer a:hover{opacity:1;text-decoration:underline}
       <h1 class="ptitle" data-r="1">Task<span>Flow</span></h1>
       <p class="lead" data-r="2">Aplikasi manajemen tugas kolaboratif  pengguna register &amp; login, membuat project, mengelola anggota, CRUD task lengkap dengan prioritas dan deadline, papan Kanban, pencarian &amp; filter, plus API yang aman.</p>
       <div class="pills" data-r="2">
-        
         <span class="pill">TypeScript</span>
-        
         <span class="pill">Tailwind CSS</span>
-        
         <span class="pill">PostgreSQL</span>
         <span class="pill">Prisma</span>
       </div>
@@ -445,7 +447,7 @@ footer a:hover{opacity:1;text-decoration:underline}
       </div>
       <div class="stats" data-r="4">
         <div><div class="sn" data-count="7">0</div><div class="sl">Modul utama</div></div>
-        <div><div class="sn" data-count="10">0</div><div class="sl">Teknologi</div></div>
+        <div><div class="sn" data-count="6">0</div><div class="sl">Teknologi</div></div>
         <div><div class="sn" data-count="100" data-suffix="%">0</div><div class="sl">Responsif</div></div>
       </div>
     </div>
@@ -664,21 +666,18 @@ footer a:hover{opacity:1;text-decoration:underline}
 <!-- TECH STACK -->
 <section id="stack">
   <div class="inner">
-    <div class="eyebrow" data-r>Teknologi</div>
+    <div class="eyebrow" data-r>Teknologi & tols</div>
     <h2 class="stitle" data-r="1">Yang dipakai</h2>
     <p class="sub" data-r="2">Arahkan kursor atau klik logo untuk melihat lebih besar.</p>
     <div class="stack-grid" data-r="2">
-      
       <button class="tile" data-name="TypeScript" aria-label="TypeScript"><img src="https://cdn.simpleicons.org/typescript" alt="TypeScript" loading="lazy" onerror="this.parentElement.remove()"><span>TypeScript</span></button>
-      
       <button class="tile" data-name="Tailwind CSS" aria-label="Tailwind CSS"><img src="https://cdn.simpleicons.org/tailwindcss" alt="Tailwind CSS" loading="lazy" onerror="this.parentElement.remove()"><span>Tailwind</span></button>
-      
       <button class="tile" data-name="PostgreSQL" aria-label="PostgreSQL"><img src="https://cdn.simpleicons.org/postgresql" alt="PostgreSQL" loading="lazy" onerror="this.parentElement.remove()"><span>PostgreSQL</span></button>
       <button class="tile" data-name="Prisma" aria-label="Prisma"><img src="https://cdn.simpleicons.org/prisma" alt="Prisma" loading="lazy" onerror="this.parentElement.remove()"><span>Prisma</span></button>
       <button class="tile" data-name="JWT" aria-label="JWT"><img src="https://cdn.simpleicons.org/jsonwebtokens" alt="JWT" loading="lazy" onerror="this.parentElement.remove()"><span>JWT</span></button>
       <button class="tile" data-name="Git" aria-label="Git"><img src="https://cdn.simpleicons.org/git" alt="Git" loading="lazy" onerror="this.parentElement.remove()"><span>Git</span></button>
     </div>
-    <p class="stack-note" data-r="3">Frontend React + TypeScript, backend Express + TypeScript, database PostgreSQL lewat Prisma ORM.</p>
+    <p class="stack-note" data-r="3">Frontend TypeScript, TypeScript, database PostgreSQL lewat Prisma ORM.</p>
   </div>
 </section>
 
@@ -702,7 +701,7 @@ footer a:hover{opacity:1;text-decoration:underline}
       <div class="step" data-r="4">
         <span class="num">3</span>
         <h3>Bangun Client</h3>
-        <p>React + TypeScript + Vite: halaman auth, dashboard, project detail, kanban, form CRUD task, dan filter.</p>
+        <p>TypeScrip, dashboard, project detail, kanban, form CRUD task, dan filter.</p>
       </div>
       <div class="step" data-r="4">
         <span class="num">4</span>
@@ -721,19 +720,19 @@ footer a:hover{opacity:1;text-decoration:underline}
     <div class="learn-grid">
       <article class="learn" data-r="2">
         <h3>TypeScript end-to-end</h3>
-        <p>Tipe dibagi antara client dan server — data shape task dan project konsisten, error lebih cepat tertangkap saat compile.</p>
+        <p>Tipe dibagi antara client dan server  data shape task dan project konsisten, error lebih cepat tertangkap saat compile.</p>
       </article>
       <article class="learn" data-r="3">
         <h3>Prisma ORM</h3>
-        <p>Relasi Project ↔ Task ↔ Member jadi eksplisit di schema. Query jadi type-safe dan migrasi terkelola.</p>
+        <p>Relasi Project ↔ Task ↔ Member jadi eksplisit di schema. Query jadi type safe dan migrasi terkelola.</p>
       </article>
       <article class="learn" data-r="4">
         <h3>Authorization per project</h3>
-        <p>Setiap request dicek terhadap keanggotaan — user hanya bisa mengakses project yang diizinkan, bukan sekadar login.</p>
+        <p>Setiap request dicek terhadap keanggotaan  user hanya bisa mengakses project yang diizinkan, bukan sekadar login.</p>
       </article>
       <article class="learn" data-r="4">
         <h3>Error API yang konsisten</h3>
-        <p>401 (unauthorized), 403 (forbidden), 422 (validation error) dengan bentuk respons seragam — client tinggal memetakan ke UI.</p>
+        <p>401 (unauthorized), 403 (forbidden), 422 (validation error) dengan bentuk respons seragam  client tinggal memetakan ke UI.</p>
       </article>
     </div>
   </div>
@@ -745,7 +744,7 @@ footer a:hover{opacity:1;text-decoration:underline}
     <h2 data-r>Punya tim yang butuh papan tugas serupa?</h2>
     <p data-r="1">Lihat proyek lain atau hubungi saya untuk diskusi.</p>
     <div class="actions" data-r="2">
-      <a class="btn solid" href="index.html#projects">Kembali ke Portofolio</a>
+      <a class="btn solid" href="/index.html">Kembali ke Portofolio</a>
       <a class="btn" href="mailto:yogam6754@gmail.com">Hubungi Saya</a>
     </div>
   </div>
@@ -1237,7 +1236,7 @@ footer a:hover{opacity:1;text-decoration:underline}
       }
     },
 
-    /* 4. Task Management */
+    /* 4. Task Management — FIX 2: CRUD lengkap (Tambah, Edit/Update, Hapus, Ubah status) */
     tasks: {
       title: 'Task Management',
       desc: 'CRUD task lengkap — judul, deskripsi, status, prioritas, deadline, dan assignee.',
@@ -1266,7 +1265,10 @@ footer a:hover{opacity:1;text-decoration:underline}
                 <option>Bima</option>
               </select>
             </div>
-            <button type="submit">+ Tambah Task</button>
+            <div class="task-form-actions">
+              <button type="submit" id="taskSubmit">+ Tambah Task</button>
+              <button type="button" class="task-cancel" id="taskCancel" style="display:none">Batal</button>
+            </div>
           </form>
           <div class="task-list" id="taskList"></div>
         </div>
@@ -1280,66 +1282,110 @@ footer a:hover{opacity:1;text-decoration:underline}
         const prioI = root.querySelector('#taskPrio');
         const dueI = root.querySelector('#taskDue');
         const assigneeI = root.querySelector('#taskAssignee');
+        const submitBtn = root.querySelector('#taskSubmit');
+        const cancelBtn = root.querySelector('#taskCancel');
 
         const PRIO_LABEL = {high:'High', med:'Medium', lo:'Low'};
         const STATUS_LABEL = {todo:'To Do', progress:'In Progress', done:'Done'};
 
+        let nextId = 5;
+        let editingId = null;
+
         let tasks = [
-          {title:'Desain halaman login', desc:'Wireframe + mockup', status:'todo', prio:'high', due:'2026-01-15', assignee:'Dewa'},
-          {title:'Setup database', desc:'Prisma schema + migrasi', status:'done', prio:'high', due:'2026-01-10', assignee:'Dewa'},
-          {title:'API daftar project', desc:'Endpoint GET /projects', status:'progress', prio:'med', due:'2026-01-18', assignee:'Ayu'},
-          {title:'Form tambah task', desc:'', status:'todo', prio:'lo', due:'2026-01-20', assignee:'Bima'},
+          {id:1, title:'Desain halaman login', desc:'Wireframe + mockup', status:'todo', prio:'high', due:'2026-01-15', assignee:'Dewa'},
+          {id:2, title:'Setup database', desc:'Prisma schema + migrasi', status:'done', prio:'high', due:'2026-01-10', assignee:'Dewa'},
+          {id:3, title:'API daftar project', desc:'Endpoint GET /projects', status:'progress', prio:'med', due:'2026-01-18', assignee:'Ayu'},
+          {id:4, title:'Form tambah task', desc:'', status:'todo', prio:'lo', due:'2026-01-20', assignee:'Bima'},
         ];
 
+        function resetForm(){
+          form.reset();
+          prioI.value = 'med';
+          editingId = null;
+          submitBtn.textContent = '+ Tambah Task';
+          cancelBtn.style.display = 'none';
+        }
+
+        function startEdit(id){
+          const t = tasks.find(x=>x.id === id);
+          if(!t) return;
+          editingId = id;
+          titleI.value = t.title;
+          descI.value = t.desc || '';
+          statusI.value = t.status;
+          prioI.value = t.prio;
+          dueI.value = t.due || '';
+          assigneeI.value = t.assignee;
+          submitBtn.textContent = 'Simpan Perubahan';
+          cancelBtn.style.display = '';
+          titleI.focus();
+        }
+
         function render(){
-          list.innerHTML = tasks.map((t, i)=>`
-            <div class="task-row ${t.prio} ${t.status === 'done' ? 'done' : ''}" data-i="${i}">
+          list.innerHTML = tasks.map(t=>`
+            <div class="task-row ${t.prio} ${t.status === 'done' ? 'done' : ''}" data-id="${t.id}">
               <div class="task-info">
                 <div class="task-title">${t.title}</div>
                 ${t.desc ? `<div style="font-size:.8rem;opacity:.65">${t.desc}</div>` : ''}
                 <div class="task-meta">
                   <span class="task-badge ${t.prio}">${PRIO_LABEL[t.prio]}</span>
                   <span class="task-badge status ${t.status === 'done' ? 'done' : ''}">${STATUS_LABEL[t.status]}</span>
-                  <span>📅 ${t.due}</span>
+                  <span>📅 ${t.due || '—'}</span>
                   <span>👤 ${t.assignee}</span>
                 </div>
               </div>
               <div class="task-actions">
+                <button class="task-act" data-action="edit" aria-label="Edit" title="Edit">✎</button>
                 <button class="task-act" data-action="status" aria-label="Ganti status" title="Ganti status">↻</button>
-                <button class="task-act del" aria-label="Hapus" title="Hapus">×</button>
+                <button class="task-act del" data-action="delete" aria-label="Hapus" title="Hapus">×</button>
               </div>
             </div>
           `).join('') || '<div class="filter-empty">Belum ada task.</div>';
-          list.querySelectorAll('.task-row').forEach(row=>{
-            const i = parseInt(row.dataset.i);
-            row.querySelector('[data-action="status"]').addEventListener('click', ()=>{
-              const cur = tasks[i].status;
-              const next = {todo:'progress', progress:'done', done:'todo'}[cur];
-              tasks[i].status = next;
-              render();
-            });
-            row.querySelector('.task-del').addEventListener('click', ()=>{
-              tasks.splice(i, 1);
-              render();
-            });
-          });
         }
+
+        /* Delegasi klik di dalam list — tombol Edit / Status / Hapus semuanya tertangani */
+        list.addEventListener('click', e=>{
+          const btn = e.target.closest('[data-action]');
+          if(!btn) return;
+          const row = btn.closest('.task-row');
+          const id = parseInt(row.dataset.id, 10);
+          const action = btn.dataset.action;
+          if(action === 'edit'){
+            startEdit(id);
+          } else if(action === 'status'){
+            const t = tasks.find(x=>x.id === id);
+            if(t) t.status = {todo:'progress', progress:'done', done:'todo'}[t.status];
+            render();
+          } else if(action === 'delete'){
+            tasks = tasks.filter(x=>x.id !== id);
+            if(editingId === id) resetForm();
+            render();
+          }
+        });
 
         form.addEventListener('submit', e=>{
           e.preventDefault();
           const title = titleI.value.trim();
           if(!title) return;
-          tasks.unshift({
+          const data = {
             title,
             desc: descI.value.trim(),
             status: statusI.value,
             prio: prioI.value,
             due: dueI.value || '2026-01-20',
             assignee: assigneeI.value,
-          });
-          titleI.value = ''; descI.value = ''; dueI.value = '';
+          };
+          if(editingId !== null){
+            const t = tasks.find(x=>x.id === editingId);
+            if(t) Object.assign(t, data);
+          } else {
+            tasks.unshift({id: nextId++, ...data});
+          }
+          resetForm();
           render();
         });
+
+        cancelBtn.addEventListener('click', resetForm);
 
         render();
       }
@@ -1597,12 +1643,18 @@ footer a:hover{opacity:1;text-decoration:underline}
   modal.addEventListener('click', e=>{ if(e.target === modal) closeDemo(); });
   addEventListener('keydown', e=>{ if(e.key === 'Escape' && modal.classList.contains('show')) closeDemo(); });
 
-  document.querySelectorAll('.feat[data-demo]').forEach(card=>{
-    const key = card.dataset.demo;
-    card.addEventListener('click', ()=>openDemo(key));
-    card.addEventListener('keydown', e=>{
-      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDemo(key); }
-    });
+  /* FIX 3: Event delegation — seluruh area card fitur (termasuk "LIHAT FITUR →")
+     selalu membuka modal demo, tanpa bergantung urutan/attachment binding DOM. */
+  document.addEventListener('click', e=>{
+    const card = e.target.closest('.feat[data-demo]');
+    if(card) openDemo(card.dataset.demo);
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('.feat[data-demo]');
+    if(!card) return;
+    e.preventDefault();
+    openDemo(card.dataset.demo);
   });
 })();
 </script>
